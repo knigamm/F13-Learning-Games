@@ -108,7 +108,3 @@ All 22 sticker SVGs in these two packs passed the local SVG safety checks. One i
 ## Experiments
 
 `artifacts/game-pipeline/photo-pair-experiment/index.html` is a separate local demonstration of photo-versus-SVG context, a black-vector-cover answer reveal, and CSS animation on named SVG groups. It is not part of the game generator. Earlier experiments include `temperature-demo.html`, `svg-workbench.html`, and `game-types-prototype.html`.
-
-## Demo recording
-
-See [`SUBMISSION_DEMO.md`](SUBMISSION_DEMO.md) for a timed two-minute walkthrough and narration outline.
