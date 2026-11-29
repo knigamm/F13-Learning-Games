@@ -22,7 +22,7 @@ The generator can choose up to three templates when the lesson supports them:
 - **SVG placement:** drag illustrated pieces to named regions in an F13 scene. This game is skipped if F13 does not return all requested target groups.
 - **Chart:** drag individually identified SVG points to represent lesson data. Illustrative values are labeled as such.
 - **Matching:** connect related concepts or examples.
-- **Predict and reveal:** answer multiple-choice questions to reveal the next F13 sticker in a scene.
+- **Predict and reveal:** answer questions to uncover the next illustrated stage from a black SVG silhouette.
 
 These are reusable mechanics rather than model-written mini-apps. CSS animation and SVG group highlighting are visual feedback that can be used within a game, not separate game types by themselves.
 

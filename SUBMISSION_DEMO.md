@@ -26,7 +26,9 @@ Load the solar-system pack and open **Planet Match-Up**. Connect the planet stic
 **1:50–2:00 — Close**
 “The generated game is data-driven: the same tested interaction can use different lesson facts, values, and F13 artwork. That’s the pipeline we’re demonstrating.”
 
-If there is time in the live walkthrough, open the separate SVG reveal experiment to show how a correct answer can remove a black copy of the same SVG and reveal the color underneath. Describe it as a visual prototype, not an integrated game in this build.
+The separate photo/SVG comparison experiment is optional; the black-silhouette reveal now works inside generated **Predict** games.
+
+The generated **Predict** game now uses that reveal idea with lesson-specific F13 stickers. For a clear example, use a plant life-cycle video with captions: the game can show the stages as black silhouettes, then uncover each colored SVG after a correct prediction. The model still chooses the game types, so use a lesson with a clear sequence of changes and keep a sequence or sorting game ready as a fallback.
 
 ## Submission checklist
 

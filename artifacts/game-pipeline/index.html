@@ -117,7 +117,10 @@
       .game-card.is-solved .piece-art, .piece-card.matched .piece-art, .reveal-art { animation: sticker-celebrate 650ms cubic-bezier(.2,.8,.25,1.2) both; }
       .reveal-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 9px; margin: 0 0 16px; }
       .reveal-slot { display: grid; min-height: 126px; place-items: center; padding: 8px; border: 1px dashed #d9dfeb; border-radius: 12px; background: #fafbfe; color: #a1aabb; font-size: 11px; text-align: center; }
-      .reveal-slot img { width: 100%; height: 100px; object-fit: contain; }
+      .reveal-slot img, .reveal-slot svg { width: 100%; height: 100px; object-fit: contain; }
+      .reveal-slot .reveal-silhouette { filter: brightness(0); }
+      .reveal-slot .reveal-art.visible { animation: reveal-artwork 500ms ease-out both; }
+      @keyframes reveal-artwork { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: scale(1); } }
       .question-card { padding: 15px; border: 1px solid #e5e8f0; border-radius: 13px; background: #fbfcff; }
       .question-card h3 { margin: 0 0 11px; font-size: 15px; line-height: 1.45; }
       .option-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
@@ -339,6 +342,7 @@
         }
         activePack = pack;
         activePackUrl = new URL(packUrl, window.location.href);
+        document.querySelector("#latest-button").hidden = false;
         renderChooser();
         showChooser();
       }
@@ -623,26 +627,38 @@
         info.append(valuesLabel, targetReadout, currentLabel, valuesReadout); interactionStage.replaceChildren(wrap, info);
       }
 
-      function renderPredict() {
+      async function renderPredict() {
         const board = document.createElement("div"); board.className = "reveal-board";
-        activeGame.pieces.forEach(piece => {
+        const slots = await Promise.all(activeGame.pieces.map(async piece => {
           const slot = document.createElement("div"); slot.className = "reveal-slot";
-          if (revealedPieces.has(piece.id)) { const image = document.createElement("img"); image.className = "reveal-art"; image.alt = piece.label; image.src = assetUrl(piece.asset); slot.append(image); const label = document.createElement("span"); label.className = "piece-label"; label.textContent = piece.label; slot.append(label); }
-          else slot.textContent = "What happens next?";
-          board.append(slot);
-        });
+          slot.dataset.revealPieceId = piece.id;
+          if (revealedPieces.has(piece.id)) {
+            const image = document.createElement("img"); image.className = "reveal-art visible"; image.alt = piece.label; image.src = assetUrl(piece.asset); slot.append(image);
+            const label = document.createElement("span"); label.className = "piece-label"; label.textContent = piece.label; slot.append(label);
+          } else {
+            const svg = await parseSvgAsset(piece.asset);
+            svg.querySelectorAll('[data-role="background"]').forEach(background => background.remove());
+            svg.querySelectorAll("title, desc, text").forEach(label => label.remove());
+            svg.classList.add("reveal-silhouette"); svg.setAttribute("aria-hidden", "true"); slot.append(svg);
+          }
+          return slot;
+        }));
+        board.append(...slots);
         if (questionIndex >= activeGame.questions.length) { interactionStage.replaceChildren(board); return; }
         const question = activeGame.questions[questionIndex];
         const card = document.createElement("section"); card.className = "question-card";
         const heading = document.createElement("h3"); heading.textContent = `Prediction ${questionIndex + 1} of ${activeGame.questions.length}: ${question.prompt}`;
         const options = document.createElement("div"); options.className = "option-grid";
+        let correctAnswerSubmitted = false;
         for (const option of question.options) {
           const button = document.createElement("button"); button.type = "button"; button.className = "option-button"; button.textContent = option.label;
-          button.addEventListener("click", () => {
+          button.addEventListener("click", async () => {
+            if (correctAnswerSubmitted) return;
             if (option.id === question.correct_option_id) {
+              correctAnswerSubmitted = true;
               revealedPieces.add(question.reveal_piece_id); questionIndex += 1;
-              if (questionIndex >= activeGame.questions.length) { solved = true; finishGame(); }
-              else { feedback.textContent = "Good prediction! See what happens next."; renderPredict(); }
+              if (questionIndex >= activeGame.questions.length) { solved = true; await renderPredict(); finishGame(); }
+              else { feedback.textContent = "The hidden picture is revealed. What happens next?"; await renderPredict(); }
             } else { feedback.textContent = "Not quite — think about the clue in the lesson and try again."; }
           }); options.append(button);
         }
@@ -656,7 +672,7 @@
         else if (activeGame.mechanic === "matching") renderMatching();
         else if (activeGame.mechanic === "placement") await renderPlacement();
         else if (activeGame.mechanic === "chart") await renderChart();
-        else if (activeGame.mechanic === "predict") renderPredict();
+        else if (activeGame.mechanic === "predict") await renderPredict();
       }
 
       function finishGame() {
@@ -725,23 +741,30 @@
         } catch { /* The composer remains usable when no example list has been added yet. */ }
       }
 
+      async function openLatestGames() {
+        setError("");
+        try {
+          const response = await fetch("/api/latest", { cache: "no-store" });
+          if (!response.ok) throw new Error("The last game set could not be read.");
+          const result = await response.json();
+          if (typeof result.game_pack !== "string" || !result.game_pack) throw new Error("There is no saved game set yet.");
+          await loadPack(result.game_pack.startsWith("/") ? result.game_pack : `/${result.game_pack}`);
+        } catch (error) {
+          setError(error.message || "The last game set could not be opened.");
+        }
+      }
+
       async function loadLatestGames() {
         try {
           const response = await fetch("/api/latest", { cache: "no-store" });
           if (!response.ok) return;
           const result = await response.json();
-          if (typeof result.game_pack !== "string" || !result.game_pack) return;
-          const latestButton = document.querySelector("#latest-button");
-          latestButton.hidden = false;
-          latestButton.addEventListener("click", async () => {
-            setError("");
-            try { await loadPack(result.game_pack.startsWith("/") ? result.game_pack : `/${result.game_pack}`); }
-            catch (error) { setError(error.message || "The latest games could not be opened."); }
-          });
+          if (typeof result.game_pack === "string" && result.game_pack) document.querySelector("#latest-button").hidden = false;
         } catch { /* The page remains ready to generate a new pack. */ }
       }
 
       generateButton.addEventListener("click", generateFromComposer);
+      document.querySelector("#latest-button").addEventListener("click", openLatestGames);
       document.querySelector("#check-button").addEventListener("click", checkAnswer);
       document.querySelector("#reset-button").addEventListener("click", resetGame);
       document.querySelector("#back-to-games").addEventListener("click", showChooser);
