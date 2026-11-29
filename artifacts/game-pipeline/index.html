@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f5f6fb" />
-    <title>Lesson Arcade</title>
+    <title>Learning games</title>
     <style>
       :root {
         color-scheme: light;
@@ -25,14 +25,11 @@
       button, textarea { font: inherit; }
       button:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid #a9a0f2; outline-offset: 2px; }
       main { width: min(850px, 100%); margin: 0 auto; }
-      .brand { display: flex; justify-content: center; align-items: center; gap: 9px; margin: 0 0 14px; color: #6556ce; font-size: 12px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
-      .brand-mark { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 9px; background: #e9e6ff; font-size: 15px; letter-spacing: 0; }
       h1 { margin: 0; text-align: center; font-size: clamp(32px, 6vw, 48px); line-height: 1.08; letter-spacing: -.055em; }
       .subhead { margin: 12px auto 29px; color: var(--muted); text-align: center; font-size: 15px; line-height: 1.55; }
       .composer { padding: clamp(17px, 3.5vw, 28px); border: 1px solid var(--line); border-radius: 21px; background: #fff; box-shadow: 0 20px 60px rgb(41 53 82 / 8%); }
       .composer-label { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
       .composer-label strong { font-size: 15px; }
-      .tiny-tag { padding: 5px 9px; border-radius: 999px; background: #f0edff; color: #5d50c3; font-size: 11px; font-weight: 800; white-space: nowrap; }
       textarea { display: block; width: 100%; min-height: 144px; resize: vertical; padding: 15px 16px; border: 1px solid #dce2ed; border-radius: 14px; outline: 0; background: #fcfdff; color: #27334a; font-size: 15px; line-height: 1.6; }
       textarea:focus { border-color: #7568da; box-shadow: 0 0 0 4px rgb(101 86 206 / 10%); }
       textarea::placeholder { color: #98a2b2; }
@@ -55,7 +52,6 @@
       .video-examples[hidden] { display: none; }
       .examples-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 2px 11px; }
       .examples-heading h2 { margin: 0; font-size: 14px; }
-      .examples-heading span { color: #939caf; font-size: 11px; }
       .video-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
       .video-card { display: flex; flex-direction: column; overflow: hidden; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); text-align: left; cursor: pointer; box-shadow: 0 5px 16px rgb(39 54 87 / 4%); transition: transform .16s, box-shadow .16s, border-color .16s; }
       .video-card:hover { transform: translateY(-2px); border-color: #b3aceb; box-shadow: 0 10px 22px rgb(39 54 87 / 8%); }
@@ -70,20 +66,15 @@
       dialog::backdrop { background: rgb(20 27 43 / 48%); backdrop-filter: blur(4px); }
       .modal-head { position: sticky; z-index: 5; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 18px 21px; border-bottom: 1px solid #e7eaf1; background: rgb(255 255 255 / 95%); backdrop-filter: blur(8px); }
       .modal-head h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
-      .modal-kicker { margin: 4px 0 0; color: #8993a4; font-size: 11px; }
       .icon-button { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border: 1px solid #e2e6ee; border-radius: 10px; background: #fff; color: #68748a; cursor: pointer; font-size: 20px; }
       .chooser { padding: 22px; }
-      .chooser-intro { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 15px; }
-      .chooser-intro h3 { margin: 0; font-size: 20px; letter-spacing: -.035em; }
-      .chooser-intro p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
       .game-choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
       .game-choice { display: flex; min-height: 160px; flex-direction: column; align-items: flex-start; padding: 17px; border: 1px solid #e1e6ef; border-radius: 16px; background: #fff; color: var(--ink); text-align: left; cursor: pointer; box-shadow: 0 5px 17px rgb(37 48 73 / 4%); transition: transform .17s, border-color .17s, box-shadow .17s; }
       .game-choice:hover { transform: translateY(-2px); border-color: #aaa2ea; box-shadow: 0 12px 25px rgb(37 48 73 / 8%); }
       .choice-icon { display: grid; width: 37px; height: 37px; place-items: center; margin-bottom: 12px; border-radius: 12px; background: #f0edff; font-size: 18px; }
       .mechanic-badge { display: inline-flex; width: fit-content; padding: 5px 8px; border-radius: 999px; background: #f0edff; color: #584bb9; font-size: 10px; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
       .game-choice strong { margin-top: 8px; font-size: 15px; }
-      .game-choice small { margin-top: 5px; color: var(--muted); font-size: 12px; line-height: 1.45; }
-      .source-note { margin: 15px 0 0; color: #9099a9; font-size: 11px; line-height: 1.45; }
+      .game-choice small { display: -webkit-box; margin-top: 5px; overflow: hidden; color: var(--muted); font-size: 12px; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
       .play-view { padding: 0 21px 22px; }
       .play-view[hidden], .chooser[hidden] { display: none; }
       .play-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 15px 0 13px; }
@@ -92,9 +83,7 @@
       .game-card { overflow: hidden; border: 1px solid #e3e7ef; border-radius: 17px; background: #fff; box-shadow: 0 10px 30px rgb(40 52 82 / 5%); }
       .game-header { padding: 19px 21px; border-bottom: 1px solid #edf0f5; background: linear-gradient(120deg, #fbfaff, #f8fcff); }
       .game-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 9px; }
-      .piece-count { color: #8791a2; font-size: 11px; }
       .game-header h2 { margin: 0; font-size: clamp(21px, 3vw, 28px); letter-spacing: -.035em; }
-      .learning-goal { margin: 7px 0 0; color: #6f7b90; font-size: 13px; line-height: 1.5; }
       .game-content { padding: 19px 21px 21px; }
       .game-instruction { margin: 0 0 15px; color: #46546c; font-size: 14px; font-weight: 720; line-height: 1.5; }
       .piece-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -111,7 +100,6 @@
       .piece-actions { display: flex; justify-content: flex-end; gap: 5px; margin-top: 8px; }
       .piece-actions button { width: 32px; height: 29px; border: 1px solid #dfe4ed; border-radius: 8px; background: #fff; color: #495872; cursor: pointer; font-size: 14px; }
       .piece-actions button:disabled { cursor: default; opacity: .35; }
-      .section-label { margin: 0 0 9px; color: #8791a2; font-size: 10px; font-weight: 820; letter-spacing: .08em; text-transform: uppercase; }
       .sort-pool { margin-bottom: 18px; }
       .sort-bins { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
       .category-bin { min-height: 160px; padding: 11px; border: 1.5px dashed #cfd6e3; border-radius: 13px; background: #fafbfe; transition: border-color .16s, background .16s; }
@@ -121,6 +109,7 @@
       .category-bin .piece-list { grid-template-columns: 1fr; }
       .category-bin .piece-art-wrap { height: 82px; }
       .feedback { min-height: 43px; margin: 16px 0 0; padding: 11px 13px; border-radius: 10px; background: #f2f5fa; color: #617089; font-size: 13px; line-height: 1.45; }
+      .feedback:empty { display: none; }
       .feedback.success { background: #eaf7ef; color: #236b46; }
       .game-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 11px; }
       .game-actions .primary-button { min-height: 40px; padding: 9px 15px; font-size: 13px; }
@@ -181,24 +170,22 @@
   </head>
   <body>
     <main>
-      <p class="brand"><span class="brand-mark" aria-hidden="true">✦</span> Lesson Arcade</p>
-      <h1>Make a lesson playable.</h1>
-      <p class="subhead">Describe what kids should learn, or paste a YouTube lesson link.</p>
+      <h1>Turn a lesson into games.</h1>
+      <p class="subhead">Paste a video link or describe what to teach.</p>
 
       <section class="composer" aria-label="Create learning games">
         <div class="composer-label">
-          <strong>What are we learning today?</strong>
-          <span class="tiny-tag">Gemini + F13</span>
+          <strong>Lesson or topic</strong>
         </div>
-        <textarea id="lesson-input" maxlength="12000" spellcheck="true" aria-label="Lesson description or YouTube link" placeholder="Describe a lesson, or paste a public YouTube link…"></textarea>
+        <textarea id="lesson-input" maxlength="12000" spellcheck="true" aria-label="Lesson description or YouTube link" placeholder="Paste a YouTube link or describe the topic…"></textarea>
         <div class="quick-examples" aria-label="Example lesson descriptions">
-          <span class="quick-label">Try:</span>
+          <span class="quick-label">Examples</span>
           <button class="chip" type="button" data-example="water">Water cycle</button>
           <button class="chip" type="button" data-example="animals">Animal diets</button>
         </div>
         <div class="composer-actions">
-          <button id="generate-button" class="primary-button" type="button">Make my games <span aria-hidden="true">→</span></button>
-          <button id="latest-button" class="latest-button" type="button" hidden>Open latest games</button>
+          <button id="generate-button" class="primary-button" type="button">Create games <span aria-hidden="true">→</span></button>
+          <button id="latest-button" class="latest-button" type="button" hidden>Open last set</button>
           <div id="progress-wrap" class="progress-wrap" hidden>
             <div class="progress-line"><progress id="progress" max="100" value="0"></progress><span id="progress-message" role="status">Getting ready…</span></div>
           </div>
@@ -207,32 +194,30 @@
       </section>
 
       <section id="video-examples" class="video-examples" aria-label="Example YouTube lessons" hidden>
-        <div class="examples-heading"><h2>Pick a lesson to try</h2><span>Tap a video to start</span></div>
+        <div class="examples-heading"><h2>Try a video</h2></div>
         <div id="video-grid" class="video-grid"></div>
       </section>
     </main>
 
     <dialog id="games-modal" aria-labelledby="modal-title">
       <div class="modal-head">
-        <div><h2 id="modal-title">Your games are ready</h2><p id="modal-kicker" class="modal-kicker"></p></div>
+        <div><h2 id="modal-title">Games</h2></div>
         <button id="close-modal" class="icon-button" type="button" aria-label="Close games">×</button>
       </div>
       <section id="chooser-view" class="chooser">
-        <div class="chooser-intro"><div><h3>Choose your next challenge</h3><p id="chooser-note">Different ways to explore the same lesson.</p></div><span class="tiny-tag">Pick a game</span></div>
         <div id="game-choices" class="game-choice-grid"></div>
-        <p id="source-note" class="source-note"></p>
       </section>
       <section id="play-view" class="play-view" hidden>
         <div class="play-toolbar"><button id="back-to-games" class="back-button" type="button">← All games</button><span id="game-position" class="game-position"></span></div>
         <article id="game-shell" class="game-card">
           <header class="game-header">
-            <div class="game-meta"><span id="mechanic-badge" class="mechanic-badge"></span><span id="piece-count" class="piece-count"></span></div>
-            <h2 id="game-title"></h2><p id="learning-goal" class="learning-goal"></p>
+            <div class="game-meta"><span id="mechanic-badge" class="mechanic-badge"></span></div>
+            <h2 id="game-title"></h2>
           </header>
           <div class="game-content">
             <p id="game-instruction" class="game-instruction"></p>
             <div id="interaction-stage"></div>
-            <p id="game-feedback" class="feedback" role="status">Try the challenge, then check your answer.</p>
+            <p id="game-feedback" class="feedback" role="status"></p>
             <div class="game-actions">
               <button id="check-button" class="primary-button" type="button">Check answer</button>
               <button id="reset-button" class="quiet-button" type="button">Start over</button>
@@ -248,12 +233,12 @@
         animals: "Animals can be grouped by the food they eat. Herbivores eat plants, carnivores eat other animals, and omnivores eat both plants and animals. A rabbit eats plants, a lion eats other animals, and a bear can eat berries and fish. The group depends on the animal's diet, not where it lives."
       };
       const mechanicInfo = {
-        sequence: ["Sequence puzzle", "↕", "Put the steps in the right order."],
-        sorting: ["Sort and classify", "◈", "Group examples by what they share."],
-        placement: ["Place on the picture", "⌖", "Drag each sticker to its place in the scene."],
-        chart: ["Build the chart", "⌁", "Move the SVG points to show the data."],
-        matching: ["Match the pairs", "⟷", "Connect each idea with its partner."],
-        predict: ["Predict and reveal", "✦", "Choose what happens next to reveal the scene."]
+        sequence: ["Sequence", "↕", "Put the steps in order."],
+        sorting: ["Sort", "◈", "Group examples by what they share."],
+        placement: ["Place", "⌖", "Put each part where it belongs."],
+        chart: ["Chart", "⌁", "Move the points to match the data."],
+        matching: ["Match", "⟷", "Match each idea with its partner."],
+        predict: ["Predict", "✦", "Choose what happens next."]
       };
       const input = document.querySelector("#lesson-input");
       const generateButton = document.querySelector("#generate-button");
@@ -301,7 +286,10 @@
           const response = await fetch(`/api/jobs/${encodeURIComponent(jobId)}`, { cache: "no-store" });
           const job = await response.json();
           if (!response.ok) throw new Error(job.error || "Could not read generation status.");
-          setProgress(job.message, job.percent);
+          const message = job.stage === "complete" ? "Ready to play."
+            : job.stage === "f13" ? "Drawing the game pieces…"
+              : "Creating your games…";
+          setProgress(message, job.percent);
           if (job.status === "error") throw new Error(job.message);
           if (job.status === "complete") { await loadPack(job.game_pack_url); return; }
         }
@@ -311,7 +299,7 @@
         generateButton.disabled = true;
         document.querySelectorAll(".video-card").forEach(card => { card.disabled = true; });
         setError("");
-        setProgress(requestBody.video_url ? "Fetching captions…" : "Designing your games…", 2);
+        setProgress(requestBody.video_url ? "Reading the video…" : "Creating your games…", 2);
         try {
           const response = await fetch("/api/generate", {
             method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(requestBody)
@@ -330,7 +318,7 @@
 
       function generateFromComposer() {
         const value = input.value.trim();
-        if (!value) { setError("Describe a lesson or paste a YouTube link first."); input.focus(); return; }
+        if (!value) { setError("Add a lesson or video link first."); input.focus(); return; }
         if (isYoutubeUrl(value)) startGeneration({ video_url: normalizeYoutubeUrl(value) });
         else startGeneration({ scenario: value });
       }
@@ -352,12 +340,6 @@
         activePack = pack;
         activePackUrl = new URL(packUrl, window.location.href);
         renderChooser();
-        document.querySelector("#modal-title").textContent = `${pack.games.length} game${pack.games.length === 1 ? "" : "s"} ready`;
-        const source = pack.source || {};
-        document.querySelector("#modal-kicker").textContent = source.type === "youtube" ? `From YouTube · ${source.caption_language || "captions"}` : "Made from your lesson";
-        document.querySelector("#source-note").textContent = source.type === "youtube"
-          ? `Caption language: ${source.caption_language || source.caption_language_code || "unknown"}${source.captions_generated ? " · auto-generated captions" : ""}. Games are based on the retrieved captions.`
-          : "Each game uses a different mechanic when the lesson supports it.";
         showChooser();
       }
 
@@ -401,9 +383,7 @@
         document.querySelector("#game-position").textContent = `Game ${index + 1} of ${activePack.games.length}`;
         const [name] = mechanicInfo[activeGame.mechanic];
         document.querySelector("#mechanic-badge").textContent = name;
-        document.querySelector("#piece-count").textContent = activeGame.mechanic === "chart" ? `${activeGame.chart.points.length} SVG points` : `${activeGame.pieces.length} F13 stickers`;
         document.querySelector("#game-title").textContent = activeGame.title;
-        document.querySelector("#learning-goal").textContent = activeGame.learning_goal;
         document.querySelector("#game-instruction").textContent = activeGame.instruction;
         const checkButton = document.querySelector("#check-button");
         checkButton.hidden = ["matching", "predict"].includes(activeGame.mechanic);
@@ -411,7 +391,7 @@
         checkButton.textContent = activeGame.mechanic === "sequence" ? "Check the order" : activeGame.mechanic === "sorting" ? "Check my groups" : activeGame.mechanic === "chart" ? "Check the chart" : "Check placements";
         document.querySelector("#game-shell").classList.remove("is-solved");
         feedback.classList.remove("success");
-        feedback.textContent = "Try the challenge, then check your answer.";
+        feedback.textContent = "";
         try { await renderStage(); }
         catch (error) { feedback.textContent = error.message || "This game could not be opened."; }
       }
@@ -476,7 +456,6 @@
       function renderSorting() {
         const previousRects = new Map([...interactionStage.querySelectorAll("[data-piece-id]")].map(card => [card.dataset.pieceId, card.getBoundingClientRect()]));
         const pool = document.createElement("section"); pool.className = "sort-pool";
-        const label = document.createElement("p"); label.className = "section-label"; label.textContent = "Choose an item, then place it in a group — or drag it.";
         const poolList = document.createElement("div"); poolList.className = "piece-list"; const bins = document.createElement("div"); bins.className = "sort-bins"; const binLists = new Map();
         for (const category of activeGame.categories) {
           const bin = document.createElement("section"); bin.className = "category-bin"; bin.setAttribute("aria-label", category.label);
@@ -499,7 +478,7 @@
           card.addEventListener("dragend", () => { draggedPieceId = null; });
           if (chosen && binLists.has(chosen)) binLists.get(chosen).append(card); else poolList.append(card);
         }
-        pool.append(label, poolList); interactionStage.replaceChildren(pool, bins); runFlipAnimation(previousRects, interactionStage);
+        pool.append(poolList); interactionStage.replaceChildren(pool, bins); runFlipAnimation(previousRects, interactionStage);
       }
 
       function renderMatching() {
@@ -717,7 +696,7 @@
         if (!activeGame) return;
         sequenceOrder = [...(activeGame.starting_order || [])]; categoryAssignments = {}; matchedPieces = new Set(); selectedPieceId = null; draggedPieceId = null; placementAssignments = {};
         currentValues = (activeGame.chart.points || []).map(point => Number(point.start_value)); questionIndex = 0; revealedPieces = new Set(); solved = false;
-        gameShell.classList.remove("is-solved"); feedback.classList.remove("success"); feedback.textContent = "Try the challenge, then check your answer.";
+        gameShell.classList.remove("is-solved"); feedback.classList.remove("success"); feedback.textContent = "";
         document.querySelector("#check-button").disabled = false;
         renderStage();
       }

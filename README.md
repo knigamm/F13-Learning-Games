@@ -1,6 +1,6 @@
-# Lesson Arcade
+# F13 Learning Games
 
-Lesson Arcade turns a short lesson description or a public YouTube video into up to three small, playable learning games. Gemini extracts child-friendly learning activities as structured data. F13 creates the SVG artwork. Fixed browser templates provide the interactions; the model never writes or runs game code.
+F13 Learning Games turns a short lesson description or a public YouTube video into up to three small, playable learning games. Gemini extracts child-friendly learning activities as structured data. F13 creates the SVG artwork. Fixed browser templates provide the interactions; the model never writes or runs game code.
 
 ## How it works
 
@@ -58,9 +58,9 @@ GEMINI_API_KEY=your_gemini_key
 python .\pipeline_server.py
 ```
 
-Open [http://127.0.0.1:8765](http://127.0.0.1:8765), enter a lesson description or a YouTube link, and choose **Make my games**. When the games are ready, choose a game card to play. The sample video cards are in `artifacts/game-pipeline/examples.json`.
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765), enter a lesson description or a YouTube link, and choose **Create games**. When the games are ready, choose a game card to play. The sample video cards are in `artifacts/game-pipeline/examples.json`.
 
-The server binds to this computer only. Generated game packs and artwork are written under `artifacts/game-pipeline/runs/`; `latest.json` points to the most recent pack. If a pack already exists, **Open latest games** loads it without making another API call.
+The server binds to this computer only. Generated game packs and artwork are written under `artifacts/game-pipeline/runs/`; `latest.json` points to the most recent pack. If a pack already exists, **Open last set** loads it without making another API call.
 
 ## Add or change sample videos
 

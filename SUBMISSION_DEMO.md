@@ -9,10 +9,10 @@
 ## Narration and actions
 
 **0:00–0:15 — The idea**
-“Lesson Arcade turns a short educational video into a few small games. Gemini structures the lesson; F13 draws the vector artwork; fixed game templates make it playable.”
+“This turns a short educational video into a few small games. Gemini structures the lesson; F13 draws the vector artwork; fixed game templates make it playable.”
 
 **0:15–0:35 — Start from a video**
-Paste the animal video link and choose **Make my games**. Point out the caption and generation progress.
+Paste the animal video link and choose **Create games**. Point out the video-reading and generation progress.
 
 **0:35–1:05 — Play the sequence**
 Open **How a Chicken Grows**. Reorder the egg, chick, young chicken, and adult chicken stickers, then check the answer. Note that each sticker is a separate SVG asset.
