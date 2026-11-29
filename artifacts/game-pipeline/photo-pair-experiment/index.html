@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f5f1" />
+    <title>F13 reveal experiment</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #18251e;
+        --muted: #647168;
+        --line: #dce2d8;
+        --paper: #fffefa;
+        --canvas: #f6f5f1;
+        --green: #26754e;
+        --green-dark: #175637;
+        --mint: #e6f2e9;
+        --gold: #efc95b;
+        --shadow: 0 18px 50px rgb(43 60 47 / 8%);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(ellipse at 7% 0%, rgb(239 201 91 / 16%), transparent 28rem),
+          var(--canvas);
+        color: var(--ink);
+      }
+
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+      .shell { width: min(1060px, calc(100% - 36px)); margin: 0 auto; padding: 46px 0 64px; }
+      .masthead { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+      .brand { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 760; letter-spacing: .02em; }
+      .seed { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 11px 11px 11px 4px; background: var(--green); color: white; font-size: 17px; }
+      .tag { border: 1px solid var(--line); border-radius: 999px; padding: 7px 11px; background: rgb(255 254 250 / 75%); color: var(--muted); font-size: 12px; }
+
+      .intro { max-width: 740px; margin-bottom: 25px; }
+      .eyebrow { margin: 0 0 9px; color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+      h1 { max-width: 700px; margin: 0; font-size: clamp(34px, 5vw, 58px); line-height: 1.04; letter-spacing: -.055em; }
+      .lead { max-width: 630px; margin: 16px 0 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
+      .source-note { display: inline-flex; align-items: center; gap: 8px; margin-top: 17px; border-radius: 10px; padding: 9px 12px; background: var(--mint); color: var(--green-dark); font-size: 12px; line-height: 1.4; }
+      .source-note b { font-weight: 800; }
+
+      .demo-card { overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: var(--shadow); }
+      .tabbar { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); padding: 12px 16px 0; }
+      .tab { flex: 0 0 auto; border: 0; border-radius: 10px 10px 0 0; padding: 12px 14px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 720; }
+      .tab[aria-selected="true"] { background: #edf4ee; color: var(--green-dark); }
+      .panel { display: none; padding: clamp(18px, 4vw, 30px); }
+      .panel.active { display: block; }
+      .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 16px; }
+      .panel h2 { margin: 0; font-size: 19px; letter-spacing: -.025em; }
+      .panel-head p { max-width: 470px; margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+      .step { color: #9aa39b; font-size: 12px; font-weight: 750; white-space: nowrap; }
+
+      .art-stage { position: relative; overflow: hidden; width: 100%; aspect-ratio: 640 / 606; border: 1px solid #e5e8e2; border-radius: 15px; background: #fff; }
+      .art-stage img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+      .pair-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .pair-card { overflow: hidden; border: 1px solid #e5e8e2; border-radius: 15px; background: #fff; }
+      .pair-card img { display: block; width: 100%; aspect-ratio: 640 / 606; object-fit: contain; }
+      .pair-caption { padding: 11px 13px; border-top: 1px solid #edf0ea; }
+      .pair-caption b { display: block; margin-bottom: 3px; font-size: 12px; }
+      .pair-caption span { color: var(--muted); font-size: 11px; line-height: 1.4; }
+      .surface-label { position: absolute; z-index: 2; top: 12px; border-radius: 999px; padding: 6px 9px; background: rgb(255 255 255 / 90%); color: var(--ink); font-size: 10px; font-weight: 850; letter-spacing: .08em; }
+      .surface-label.left { left: 12px; }
+      .surface-label.right { right: 12px; }
+
+      .reveal-stage { background: #fff; }
+      .mask { z-index: 1; filter: brightness(0); opacity: 1; transition: opacity 900ms cubic-bezier(.2,.7,.2,1), transform 900ms cubic-bezier(.2,.7,.2,1); transform-origin: center; }
+      .reveal-stage.revealed .mask { opacity: 0; transform: scale(.985); }
+      .question { margin: 0 0 14px; font-size: 17px; font-weight: 760; line-height: 1.4; }
+      .answers { display: flex; flex-wrap: wrap; gap: 9px; }
+      .answer { border: 1px solid var(--line); border-radius: 12px; padding: 11px 15px; background: white; color: var(--ink); font-size: 13px; font-weight: 700; transition: transform 120ms ease, border-color 120ms ease, background 120ms ease; }
+      .answer:hover { transform: translateY(-1px); border-color: #9ab7a1; }
+      .answer:disabled { cursor: default; }
+      .answer.wrong { border-color: #d59e8f; background: #fff0eb; animation: nudge 220ms ease-in-out 2; }
+      .feedback { min-height: 24px; margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+      .feedback.good { color: var(--green-dark); font-weight: 680; }
+      .after-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 8px; }
+      .action { display: none; border: 0; border-radius: 10px; padding: 10px 13px; background: var(--green); color: white; font-size: 12px; font-weight: 750; }
+      .action.secondary { border: 1px solid var(--line); background: white; color: var(--ink); }
+      .action.visible { display: inline-flex; }
+      .tiny-note { margin: 11px 0 0; color: #778178; font-size: 11px; line-height: 1.5; }
+
+      .motion-wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(210px, .8fr); gap: 22px; align-items: center; }
+      .motion-copy { border-radius: 14px; padding: 17px; background: #f3f5ef; }
+      .motion-copy h3 { margin: 0 0 8px; font-size: 15px; }
+      .motion-copy p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+      .part-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+      .part-chip { border: 1px solid #d9e1d7; border-radius: 999px; padding: 6px 9px; background: white; color: #405346; font-size: 11px; }
+      .motion-button { margin-top: 14px; border: 0; border-radius: 10px; padding: 10px 13px; background: var(--green); color: white; font-size: 12px; font-weight: 750; }
+      .motion-stage { overflow: hidden; border: 1px solid #e5e8e2; border-radius: 15px; background: white; }
+      .motion-stage img { display: block; width: 100%; height: auto; }
+      footer { margin: 15px 3px 0; color: #788279; font-size: 11px; line-height: 1.5; }
+
+      @keyframes nudge { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+      @media (max-width: 650px) {
+        .shell { width: min(100% - 22px, 1060px); padding-top: 23px; }
+        .masthead { margin-bottom: 18px; }
+        .tag { font-size: 10px; }
+        .lead { font-size: 14px; }
+        .panel-head { display: block; }
+        .step { display: block; margin-bottom: 6px; }
+        .motion-wrap { grid-template-columns: 1fr; }
+        .motion-stage { grid-row: 1; }
+        .pair-grid { grid-template-columns: 1fr; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+        .mask { transition-duration: .01ms; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="masthead">
+        <div class="brand"><span class="seed" aria-hidden="true">✳</span> F13 · little lab</div>
+        <span class="tag">one generated scene · three ways to use it</span>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">A tiny learning-game experiment</p>
+        <h1>Answer a question.<br />Reveal the diagram.</h1>
+        <p class="lead">This example uses one F13 response that contains a vector plant diagram and a companion photo. Explore how that artwork could become part of a changing lesson.</p>
+        <div class="source-note"><b>F13 made:</b> the SVG and photo. <b>The app made:</b> the quiz, slider, and animations.</div>
+      </section>
+
+      <section class="demo-card" aria-label="Interactive SVG and photo demonstrations">
+        <nav class="tabbar" role="tablist" aria-label="Choose a demo">
+          <button class="tab" id="tab-compare" role="tab" aria-selected="true" aria-controls="panel-compare">Compare photo + SVG</button>
+          <button class="tab" id="tab-reveal" role="tab" aria-selected="false" aria-controls="panel-reveal">Answer to reveal</button>
+          <button class="tab" id="tab-motion" role="tab" aria-selected="false" aria-controls="panel-motion">Animate SVG parts</button>
+        </nav>
+
+        <section class="panel active" id="panel-compare" role="tabpanel" aria-labelledby="tab-compare">
+          <div class="panel-head">
+            <div><span class="step">01 / LOOK</span><h2>Photo for context, SVG for interaction</h2><p>These are two views of the same broad subject, not a tracing. Use the photo to observe; use the labeled vector diagram as the thing a child can select or animate.</p></div>
+          </div>
+          <div class="pair-grid">
+            <article class="pair-card"><img src="sunflower-photo.png" alt="F13-generated photo of a flowering plant" /><div class="pair-caption"><b>Photo</b><span>A natural-looking reference image.</span></div></article>
+            <article class="pair-card"><img src="sunflower.svg" alt="F13-generated labeled vector plant diagram" /><div class="pair-caption"><b>Vector diagram</b><span>Named SVG parts can be selected, recolored, or animated.</span></div></article>
+          </div>
+          <p class="tiny-note">A good use is “find the leaf in the diagram” after observing the photo. Since the two drawings do not line up exactly, the photo is a reference—not a layer to place the SVG over.</p>
+        </section>
+
+        <section class="panel" id="panel-reveal" role="tabpanel" aria-labelledby="tab-reveal" hidden>
+          <div class="panel-head">
+            <div><span class="step">02 / PLAY</span><h2>A correct answer lifts the vector cover</h2><p>This is the same SVG twice: its black copy covers the colored copy below. They line up exactly.</p></div>
+          </div>
+          <p class="question">Which part of a plant takes in most of its water from the soil?</p>
+          <div class="art-stage reveal-stage" id="reveal-stage">
+            <img src="sunflower.svg" alt="The colored F13 plant diagram beneath the black cover" />
+            <img class="mask" src="sunflower-silhouette.svg" alt="Black SVG plant cover" />
+            <span class="surface-label left">COLOR SVG BELOW</span>
+            <span class="surface-label right">BLACK SVG COVER</span>
+          </div>
+          <div class="answers" id="answers" aria-label="Answer choices">
+            <button class="answer" data-correct="false">Leaves</button>
+            <button class="answer" data-correct="true">Roots</button>
+            <button class="answer" data-correct="false">Flower</button>
+          </div>
+          <p class="feedback" id="feedback" aria-live="polite">Choose an answer to try the reveal.</p>
+          <div class="after-actions">
+            <button class="action" id="reset-reveal">Put the cover back</button>
+            <button class="action secondary" id="see-diagram">See the labeled diagram</button>
+          </div>
+          <p class="tiny-note">Here, a right answer fades the whole cover. In a game, each answer could reveal one named part. The quiz logic and fade are app behavior; F13 supplies the vector artwork.</p>
+        </section>
+
+        <section class="panel" id="panel-motion" role="tabpanel" aria-labelledby="tab-motion" hidden>
+          <div class="panel-head">
+            <div><span class="step">03 / MOVE</span><h2>Animate a specific SVG part</h2><p>This view adds gentle motion to groups that F13 named in the SVG.</p></div>
+          </div>
+          <div class="motion-wrap">
+            <div class="motion-stage"><img id="motion-svg" src="sunflower.svg" alt="Plant SVG; press the button to animate its flower and leaves" /></div>
+            <div class="motion-copy">
+              <h3>What’s moving?</h3>
+              <p>The app’s CSS selects the SVG groups named <code>flower</code> and <code>leaf</code>. Their motion can respond to a game event—bloom after a right answer, for example.</p>
+              <div class="part-list"><span class="part-chip">flower · gentle pulse</span><span class="part-chip">leaf · small sway</span></div>
+              <button class="motion-button" id="motion-toggle" type="button" aria-pressed="false">Make the flower bloom</button>
+              <p style="margin-top:13px">This is the more direct “animate the generated vector” approach. It works when the response provides useful group names; other outputs may need cleanup or a separate sticker.</p>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <footer>Experiment only. The SVG and companion photo were generated by F13 in one request; the quiz content is a hand-written example, not generated from a transcript.</footer>
+    </main>
+    <script>
+      const tabs = [...document.querySelectorAll('[role="tab"]')];
+      const panels = [...document.querySelectorAll('[role="tabpanel"]')];
+      tabs.forEach((tab) => tab.addEventListener('click', () => {
+        tabs.forEach((item) => item.setAttribute('aria-selected', String(item === tab)));
+        panels.forEach((panel) => {
+          const active = panel.id === tab.getAttribute('aria-controls');
+          panel.hidden = !active;
+          panel.classList.toggle('active', active);
+        });
+      }));
+
+      const revealStage = document.getElementById('reveal-stage');
+      const feedback = document.getElementById('feedback');
+      const answers = [...document.querySelectorAll('.answer')];
+      const reset = document.getElementById('reset-reveal');
+      const seeDiagram = document.getElementById('see-diagram');
+      answers.forEach((answer) => answer.addEventListener('click', () => {
+        if (answer.dataset.correct === 'true') {
+          revealStage.classList.add('revealed');
+          feedback.textContent = 'That’s right. The root system takes in water from the soil. Watch the black vector cover fade and reveal its colored copy.';
+          feedback.classList.add('good');
+          answers.forEach((item) => { item.disabled = true; });
+          reset.classList.add('visible');
+          seeDiagram.classList.add('visible');
+        } else {
+          answer.classList.add('wrong');
+          feedback.textContent = 'Not quite. Think about the part that grows below the soil.';
+          window.setTimeout(() => answer.classList.remove('wrong'), 520);
+        }
+      }));
+      reset.addEventListener('click', () => {
+        revealStage.classList.remove('revealed');
+        feedback.textContent = 'Choose an answer to try the reveal.';
+        feedback.classList.remove('good');
+        answers.forEach((item) => { item.disabled = false; });
+        reset.classList.remove('visible');
+        seeDiagram.classList.remove('visible');
+      });
+      seeDiagram.addEventListener('click', () => document.getElementById('tab-compare').click());
+
+      const motionImage = document.getElementById('motion-svg');
+      const motionToggle = document.getElementById('motion-toggle');
+      motionToggle.addEventListener('click', () => {
+        const animate = motionToggle.getAttribute('aria-pressed') !== 'true';
+        motionToggle.setAttribute('aria-pressed', String(animate));
+        motionImage.src = animate ? 'sunflower-animated.svg' : 'sunflower.svg';
+        motionToggle.textContent = animate ? 'Stop the motion' : 'Make the flower bloom';
+      });
+    </script>
+  </body>
+</html>

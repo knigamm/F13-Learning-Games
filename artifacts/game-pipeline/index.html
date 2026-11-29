@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f6fb" />
+    <title>Lesson Arcade</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #202943;
+        background: #f5f6fb;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --purple: #6556ce;
+        --purple-dark: #5144b8;
+        --ink: #202943;
+        --muted: #737f94;
+        --line: #e2e7f0;
+      }
+
+      * { box-sizing: border-box; }
+      body { min-width: 320px; min-height: 100vh; margin: 0; padding: 50px 18px 64px; }
+      button, textarea { font: inherit; }
+      button:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid #a9a0f2; outline-offset: 2px; }
+      main { width: min(850px, 100%); margin: 0 auto; }
+      .brand { display: flex; justify-content: center; align-items: center; gap: 9px; margin: 0 0 14px; color: #6556ce; font-size: 12px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+      .brand-mark { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 9px; background: #e9e6ff; font-size: 15px; letter-spacing: 0; }
+      h1 { margin: 0; text-align: center; font-size: clamp(32px, 6vw, 48px); line-height: 1.08; letter-spacing: -.055em; }
+      .subhead { margin: 12px auto 29px; color: var(--muted); text-align: center; font-size: 15px; line-height: 1.55; }
+      .composer { padding: clamp(17px, 3.5vw, 28px); border: 1px solid var(--line); border-radius: 21px; background: #fff; box-shadow: 0 20px 60px rgb(41 53 82 / 8%); }
+      .composer-label { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+      .composer-label strong { font-size: 15px; }
+      .tiny-tag { padding: 5px 9px; border-radius: 999px; background: #f0edff; color: #5d50c3; font-size: 11px; font-weight: 800; white-space: nowrap; }
+      textarea { display: block; width: 100%; min-height: 144px; resize: vertical; padding: 15px 16px; border: 1px solid #dce2ed; border-radius: 14px; outline: 0; background: #fcfdff; color: #27334a; font-size: 15px; line-height: 1.6; }
+      textarea:focus { border-color: #7568da; box-shadow: 0 0 0 4px rgb(101 86 206 / 10%); }
+      textarea::placeholder { color: #98a2b2; }
+      .quick-examples { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 12px 0 19px; }
+      .quick-label { color: #929bad; font-size: 12px; }
+      .chip, .quiet-button { padding: 7px 11px; border: 1px solid #e1e5ee; border-radius: 999px; background: #fff; color: #647087; cursor: pointer; font-size: 12px; font-weight: 680; transition: border-color .16s, color .16s, background .16s; }
+      .chip:hover, .quiet-button:hover { border-color: #aaa2ea; background: #faf9ff; color: var(--purple-dark); }
+      .composer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; }
+      .primary-button { min-height: 45px; padding: 11px 18px; border: 0; border-radius: 12px; background: var(--purple); color: #fff; cursor: pointer; font-weight: 780; box-shadow: 0 6px 15px rgb(101 86 206 / 21%); transition: transform .16s, background .16s; }
+      .primary-button:hover { transform: translateY(-1px); background: var(--purple-dark); }
+      .primary-button:disabled { cursor: wait; opacity: .65; transform: none; }
+      .latest-button { min-height: 42px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 11px; background: #fff; color: var(--ink); cursor: pointer; font-weight: 700; }
+      .latest-button:hover { border-color: var(--purple); color: var(--purple-dark); }
+      .progress-wrap { flex: 1; min-width: min(100%, 250px); }
+      .progress-line { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; }
+      progress { width: min(180px, 100%); height: 8px; accent-color: var(--purple); }
+      .error-message { margin: 14px 0 0; padding: 11px 13px; border-radius: 11px; background: #fff0ef; color: #943c35; font-size: 13px; line-height: 1.5; }
+
+      .video-examples { margin-top: 28px; }
+      .video-examples[hidden] { display: none; }
+      .examples-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 2px 11px; }
+      .examples-heading h2 { margin: 0; font-size: 14px; }
+      .examples-heading span { color: #939caf; font-size: 11px; }
+      .video-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+      .video-card { display: flex; flex-direction: column; overflow: hidden; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); text-align: left; cursor: pointer; box-shadow: 0 5px 16px rgb(39 54 87 / 4%); transition: transform .16s, box-shadow .16s, border-color .16s; }
+      .video-card:hover { transform: translateY(-2px); border-color: #b3aceb; box-shadow: 0 10px 22px rgb(39 54 87 / 8%); }
+      .video-thumb { display: grid; width: 100%; aspect-ratio: 16 / 9; place-items: center; overflow: hidden; background: linear-gradient(135deg, #f0edff, #e6f6f4); color: var(--purple); }
+      .video-thumb img { width: 100%; height: 100%; object-fit: cover; }
+      .play-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; background: #fff; box-shadow: 0 3px 12px rgb(0 0 0 / 13%); }
+      .video-copy { padding: 10px 11px 12px; }
+      .video-title { display: block; font-size: 12px; font-weight: 780; line-height: 1.35; }
+      .video-channel { display: block; margin-top: 5px; color: #8a94a5; font-size: 11px; }
+
+      dialog { width: min(980px, calc(100% - 26px)); max-width: none; max-height: min(90vh, 900px); padding: 0; overflow: auto; border: 1px solid #e0e5ef; border-radius: 22px; background: #f8f9fc; color: var(--ink); box-shadow: 0 28px 90px rgb(24 31 52 / 27%); }
+      dialog::backdrop { background: rgb(20 27 43 / 48%); backdrop-filter: blur(4px); }
+      .modal-head { position: sticky; z-index: 5; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 18px 21px; border-bottom: 1px solid #e7eaf1; background: rgb(255 255 255 / 95%); backdrop-filter: blur(8px); }
+      .modal-head h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+      .modal-kicker { margin: 4px 0 0; color: #8993a4; font-size: 11px; }
+      .icon-button { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border: 1px solid #e2e6ee; border-radius: 10px; background: #fff; color: #68748a; cursor: pointer; font-size: 20px; }
+      .chooser { padding: 22px; }
+      .chooser-intro { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 15px; }
+      .chooser-intro h3 { margin: 0; font-size: 20px; letter-spacing: -.035em; }
+      .chooser-intro p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+      .game-choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+      .game-choice { display: flex; min-height: 160px; flex-direction: column; align-items: flex-start; padding: 17px; border: 1px solid #e1e6ef; border-radius: 16px; background: #fff; color: var(--ink); text-align: left; cursor: pointer; box-shadow: 0 5px 17px rgb(37 48 73 / 4%); transition: transform .17s, border-color .17s, box-shadow .17s; }
+      .game-choice:hover { transform: translateY(-2px); border-color: #aaa2ea; box-shadow: 0 12px 25px rgb(37 48 73 / 8%); }
+      .choice-icon { display: grid; width: 37px; height: 37px; place-items: center; margin-bottom: 12px; border-radius: 12px; background: #f0edff; font-size: 18px; }
+      .mechanic-badge { display: inline-flex; width: fit-content; padding: 5px 8px; border-radius: 999px; background: #f0edff; color: #584bb9; font-size: 10px; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
+      .game-choice strong { margin-top: 8px; font-size: 15px; }
+      .game-choice small { margin-top: 5px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+      .source-note { margin: 15px 0 0; color: #9099a9; font-size: 11px; line-height: 1.45; }
+      .play-view { padding: 0 21px 22px; }
+      .play-view[hidden], .chooser[hidden] { display: none; }
+      .play-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 15px 0 13px; }
+      .back-button { padding: 7px 10px; border: 1px solid #e1e5ed; border-radius: 9px; background: #fff; color: #69758a; cursor: pointer; font-size: 12px; font-weight: 700; }
+      .game-position { color: #929bad; font-size: 11px; }
+      .game-card { overflow: hidden; border: 1px solid #e3e7ef; border-radius: 17px; background: #fff; box-shadow: 0 10px 30px rgb(40 52 82 / 5%); }
+      .game-header { padding: 19px 21px; border-bottom: 1px solid #edf0f5; background: linear-gradient(120deg, #fbfaff, #f8fcff); }
+      .game-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 9px; }
+      .piece-count { color: #8791a2; font-size: 11px; }
+      .game-header h2 { margin: 0; font-size: clamp(21px, 3vw, 28px); letter-spacing: -.035em; }
+      .learning-goal { margin: 7px 0 0; color: #6f7b90; font-size: 13px; line-height: 1.5; }
+      .game-content { padding: 19px 21px 21px; }
+      .game-instruction { margin: 0 0 15px; color: #46546c; font-size: 14px; font-weight: 720; line-height: 1.5; }
+      .piece-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+      .piece-card { position: relative; min-width: 0; padding: 10px; border: 1px solid #e1e6ef; border-radius: 13px; background: #fff; box-shadow: 0 4px 13px rgb(39 54 87 / 4%); transition: border-color .16s, box-shadow .16s, background .16s, opacity .16s; }
+      .piece-card[draggable="true"] { cursor: grab; }
+      .piece-card.dragging { opacity: .45; cursor: grabbing; }
+      .piece-card.selected { border-color: #7568da; background: #f7f5ff; box-shadow: 0 0 0 3px rgb(101 86 206 / 10%); }
+      .piece-card.matched { border-color: #7dcca0; background: #f0faf4; }
+      .piece-card.incorrect { border-color: #e9a49e; background: #fff4f2; }
+      .piece-art-wrap { display: grid; height: 118px; place-items: center; margin-bottom: 8px; overflow: hidden; border-radius: 9px; background: #f8faff; }
+      .piece-art { display: block; width: 100%; height: 100%; object-fit: contain; padding: 6px; transform-origin: 50% 65%; }
+      .piece-label { margin: 0; color: #283550; font-size: 13px; font-weight: 760; line-height: 1.35; }
+      .piece-explanation { margin: 6px 0 0; color: #6e7a90; font-size: 11px; line-height: 1.45; }
+      .piece-actions { display: flex; justify-content: flex-end; gap: 5px; margin-top: 8px; }
+      .piece-actions button { width: 32px; height: 29px; border: 1px solid #dfe4ed; border-radius: 8px; background: #fff; color: #495872; cursor: pointer; font-size: 14px; }
+      .piece-actions button:disabled { cursor: default; opacity: .35; }
+      .section-label { margin: 0 0 9px; color: #8791a2; font-size: 10px; font-weight: 820; letter-spacing: .08em; text-transform: uppercase; }
+      .sort-pool { margin-bottom: 18px; }
+      .sort-bins { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+      .category-bin { min-height: 160px; padding: 11px; border: 1.5px dashed #cfd6e3; border-radius: 13px; background: #fafbfe; transition: border-color .16s, background .16s; }
+      .category-bin:hover, .category-bin.over { border-color: #7568da; background: #f7f5ff; }
+      .category-bin h3 { margin: 2px 0 9px; color: #34425b; font-size: 13px; }
+      .bin-button { margin: 0 0 9px; padding: 6px 8px; border: 1px solid #dce2ec; border-radius: 8px; background: #fff; color: #56647c; cursor: pointer; font-size: 11px; font-weight: 700; }
+      .category-bin .piece-list { grid-template-columns: 1fr; }
+      .category-bin .piece-art-wrap { height: 82px; }
+      .feedback { min-height: 43px; margin: 16px 0 0; padding: 11px 13px; border-radius: 10px; background: #f2f5fa; color: #617089; font-size: 13px; line-height: 1.45; }
+      .feedback.success { background: #eaf7ef; color: #236b46; }
+      .game-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 11px; }
+      .game-actions .primary-button { min-height: 40px; padding: 9px 15px; font-size: 13px; }
+      .game-actions .quiet-button { border-radius: 10px; }
+      .game-card.is-solved .piece-art, .piece-card.matched .piece-art, .reveal-art { animation: sticker-celebrate 650ms cubic-bezier(.2,.8,.25,1.2) both; }
+      .reveal-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 9px; margin: 0 0 16px; }
+      .reveal-slot { display: grid; min-height: 126px; place-items: center; padding: 8px; border: 1px dashed #d9dfeb; border-radius: 12px; background: #fafbfe; color: #a1aabb; font-size: 11px; text-align: center; }
+      .reveal-slot img { width: 100%; height: 100px; object-fit: contain; }
+      .question-card { padding: 15px; border: 1px solid #e5e8f0; border-radius: 13px; background: #fbfcff; }
+      .question-card h3 { margin: 0 0 11px; font-size: 15px; line-height: 1.45; }
+      .option-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+      .option-button { min-height: 42px; padding: 9px 11px; border: 1px solid #e0e5ee; border-radius: 10px; background: #fff; color: #495872; cursor: pointer; text-align: left; font-size: 12px; font-weight: 680; }
+      .option-button:hover { border-color: #a9a2e8; background: #faf9ff; }
+      .match-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .match-column { display: grid; align-content: start; gap: 9px; }
+      .match-card { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 78px; padding: 8px; border: 1px solid #e0e5ee; border-radius: 12px; background: #fff; color: var(--ink); cursor: pointer; text-align: left; }
+      .match-card .piece-art-wrap { width: 68px; height: 60px; flex: 0 0 auto; margin: 0; }
+      .match-card .piece-label { font-size: 12px; }
+      .match-card.selected { border-color: var(--purple); background: #f7f5ff; }
+      .match-card.matched { border-color: #86cda4; background: #f0faf4; }
+      .scene-wrap { position: relative; overflow: auto; margin: 0 0 13px; padding: 10px; border: 1px solid #e4e9f1; border-radius: 14px; background: linear-gradient(145deg, #fafbff, #f0f5fc); }
+      .scene-svg { display: block; width: 100%; max-height: 490px; }
+      .drop-target { cursor: pointer; outline: none; transition: filter .15s, opacity .15s; }
+      .drop-target:hover, .drop-target.over, .drop-target.target-selected { filter: drop-shadow(0 0 5px #6b5ed2); }
+      .drop-target.target-filled { filter: drop-shadow(0 0 4px #42a975); }
+      .chart-wrap { overflow: auto; padding: 10px; border: 1px solid #e4e9f1; border-radius: 14px; background: #fff; }
+      .chart-svg { display: block; width: 100%; min-width: 520px; height: auto; touch-action: none; }
+      .chart-svg [data-role="point"] { cursor: ns-resize; touch-action: none; }
+      .chart-values { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+      .chart-value { padding: 6px 9px; border-radius: 9px; background: #f4f5fa; color: #58657b; font-size: 11px; }
+      .illustrative-tag { display: inline-block; margin: 7px 0 0; padding: 5px 8px; border-radius: 999px; background: #fff5dc; color: #8b6822; font-size: 10px; font-weight: 750; }
+      .status-note { color: #8b95a6; font-size: 11px; }
+      @keyframes sticker-celebrate { 0% { transform: translateY(0) rotate(0) scale(1); } 35% { transform: translateY(-9px) rotate(-4deg) scale(1.07); } 70% { transform: translateY(1px) rotate(3deg) scale(1.03); } 100% { transform: translateY(0) rotate(0) scale(1); } }
+      @media (max-width: 650px) {
+        body { padding: 32px 12px 42px; }
+        .video-grid { grid-template-columns: 1fr; }
+        .video-card { display: grid; grid-template-columns: 120px 1fr; align-items: center; }
+        .video-thumb { height: 70px; aspect-ratio: auto; }
+        .video-copy { padding: 9px 11px; }
+        .chooser, .play-view { padding-right: 13px; padding-left: 13px; }
+        .modal-head { padding: 14px; }
+        .game-header, .game-content { padding-right: 14px; padding-left: 14px; }
+        .piece-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .piece-card { padding: 8px; }
+        .piece-art-wrap { height: 100px; }
+        .category-bin .piece-art-wrap { height: 80px; }
+        .match-columns { gap: 7px; }
+        .match-card { min-height: 70px; flex-direction: column; align-items: stretch; }
+        .match-card .piece-art-wrap { width: 100%; height: 60px; }
+        .composer-actions { align-items: stretch; }
+        .progress-wrap { min-width: 100%; }
+        .progress-line { align-items: flex-start; flex-direction: column; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="brand"><span class="brand-mark" aria-hidden="true">✦</span> Lesson Arcade</p>
+      <h1>Make a lesson playable.</h1>
+      <p class="subhead">Describe what kids should learn, or paste a YouTube lesson link.</p>
+
+      <section class="composer" aria-label="Create learning games">
+        <div class="composer-label">
+          <strong>What are we learning today?</strong>
+          <span class="tiny-tag">Gemini + F13</span>
+        </div>
+        <textarea id="lesson-input" maxlength="12000" spellcheck="true" aria-label="Lesson description or YouTube link" placeholder="Describe a lesson, or paste a public YouTube link…"></textarea>
+        <div class="quick-examples" aria-label="Example lesson descriptions">
+          <span class="quick-label">Try:</span>
+          <button class="chip" type="button" data-example="water">Water cycle</button>
+          <button class="chip" type="button" data-example="animals">Animal diets</button>
+        </div>
+        <div class="composer-actions">
+          <button id="generate-button" class="primary-button" type="button">Make my games <span aria-hidden="true">→</span></button>
+          <button id="latest-button" class="latest-button" type="button" hidden>Open latest games</button>
+          <div id="progress-wrap" class="progress-wrap" hidden>
+            <div class="progress-line"><progress id="progress" max="100" value="0"></progress><span id="progress-message" role="status">Getting ready…</span></div>
+          </div>
+        </div>
+        <p id="error-message" class="error-message" role="alert" hidden></p>
+      </section>
+
+      <section id="video-examples" class="video-examples" aria-label="Example YouTube lessons" hidden>
+        <div class="examples-heading"><h2>Pick a lesson to try</h2><span>Tap a video to start</span></div>
+        <div id="video-grid" class="video-grid"></div>
+      </section>
+    </main>
+
+    <dialog id="games-modal" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <div><h2 id="modal-title">Your games are ready</h2><p id="modal-kicker" class="modal-kicker"></p></div>
+        <button id="close-modal" class="icon-button" type="button" aria-label="Close games">×</button>
+      </div>
+      <section id="chooser-view" class="chooser">
+        <div class="chooser-intro"><div><h3>Choose your next challenge</h3><p id="chooser-note">Different ways to explore the same lesson.</p></div><span class="tiny-tag">Pick a game</span></div>
+        <div id="game-choices" class="game-choice-grid"></div>
+        <p id="source-note" class="source-note"></p>
+      </section>
+      <section id="play-view" class="play-view" hidden>
+        <div class="play-toolbar"><button id="back-to-games" class="back-button" type="button">← All games</button><span id="game-position" class="game-position"></span></div>
+        <article id="game-shell" class="game-card">
+          <header class="game-header">
+            <div class="game-meta"><span id="mechanic-badge" class="mechanic-badge"></span><span id="piece-count" class="piece-count"></span></div>
+            <h2 id="game-title"></h2><p id="learning-goal" class="learning-goal"></p>
+          </header>
+          <div class="game-content">
+            <p id="game-instruction" class="game-instruction"></p>
+            <div id="interaction-stage"></div>
+            <p id="game-feedback" class="feedback" role="status">Try the challenge, then check your answer.</p>
+            <div class="game-actions">
+              <button id="check-button" class="primary-button" type="button">Check answer</button>
+              <button id="reset-button" class="quiet-button" type="button">Start over</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </dialog>
+
+    <script>
+      const examples = {
+        water: "The water cycle moves water between Earth's surface and the air. Sunlight warms liquid water in oceans, lakes, and puddles, causing some of it to evaporate into water vapor. As vapor rises and cools, it condenses into tiny droplets that form clouds. When droplets join and become heavy, they fall as precipitation such as rain. Water then flows into rivers and returns to lakes and oceans.",
+        animals: "Animals can be grouped by the food they eat. Herbivores eat plants, carnivores eat other animals, and omnivores eat both plants and animals. A rabbit eats plants, a lion eats other animals, and a bear can eat berries and fish. The group depends on the animal's diet, not where it lives."
+      };
+      const mechanicInfo = {
+        sequence: ["Sequence puzzle", "↕", "Put the steps in the right order."],
+        sorting: ["Sort and classify", "◈", "Group examples by what they share."],
+        placement: ["Place on the picture", "⌖", "Drag each sticker to its place in the scene."],
+        chart: ["Build the chart", "⌁", "Move the SVG points to show the data."],
+        matching: ["Match the pairs", "⟷", "Connect each idea with its partner."],
+        predict: ["Predict and reveal", "✦", "Choose what happens next to reveal the scene."]
+      };
+      const input = document.querySelector("#lesson-input");
+      const generateButton = document.querySelector("#generate-button");
+      const progressWrap = document.querySelector("#progress-wrap");
+      const progressBar = document.querySelector("#progress");
+      const progressMessage = document.querySelector("#progress-message");
+      const errorMessage = document.querySelector("#error-message");
+      const modal = document.querySelector("#games-modal");
+      const chooserView = document.querySelector("#chooser-view");
+      const playView = document.querySelector("#play-view");
+      const gameChoices = document.querySelector("#game-choices");
+      const gameShell = document.querySelector("#game-shell");
+      const interactionStage = document.querySelector("#interaction-stage");
+      const feedback = document.querySelector("#game-feedback");
+      let activePack = null;
+      let activePackUrl = null;
+      let activeGame = null;
+      let sequenceOrder = [];
+      let categoryAssignments = {};
+      let matchedPieces = new Set();
+      let selectedPieceId = null;
+      let draggedPieceId = null;
+      let placementAssignments = {};
+      let currentValues = [];
+      let questionIndex = 0;
+      let revealedPieces = new Set();
+      let solved = false;
+
+      for (const button of document.querySelectorAll("[data-example]")) {
+        button.addEventListener("click", () => { input.value = examples[button.dataset.example]; input.focus(); });
+      }
+
+      function setError(message) { errorMessage.textContent = message; errorMessage.hidden = !message; }
+      function setProgress(message, percent) {
+        progressWrap.hidden = false;
+        progressMessage.textContent = message;
+        progressBar.value = Number.isFinite(percent) ? percent : 0;
+      }
+      function isYoutubeUrl(value) { return /^(https?:\/\/)?(www\.)?(youtube\.com|m\.youtube\.com|youtu\.be)\//i.test(value); }
+      function normalizeYoutubeUrl(value) { return /^https?:\/\//i.test(value) ? value : `https://${value}`; }
+
+      async function pollJob(jobId) {
+        while (true) {
+          await new Promise(resolve => setTimeout(resolve, 900));
+          const response = await fetch(`/api/jobs/${encodeURIComponent(jobId)}`, { cache: "no-store" });
+          const job = await response.json();
+          if (!response.ok) throw new Error(job.error || "Could not read generation status.");
+          setProgress(job.message, job.percent);
+          if (job.status === "error") throw new Error(job.message);
+          if (job.status === "complete") { await loadPack(job.game_pack_url); return; }
+        }
+      }
+
+      async function startGeneration(requestBody) {
+        generateButton.disabled = true;
+        document.querySelectorAll(".video-card").forEach(card => { card.disabled = true; });
+        setError("");
+        setProgress(requestBody.video_url ? "Fetching captions…" : "Designing your games…", 2);
+        try {
+          const response = await fetch("/api/generate", {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(requestBody)
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || "Could not start generation.");
+          await pollJob(result.job_id);
+        } catch (error) {
+          setError(error.message || "Game generation failed.");
+          setProgress("Generation stopped.", 0);
+        } finally {
+          generateButton.disabled = false;
+          document.querySelectorAll(".video-card").forEach(card => { card.disabled = false; });
+        }
+      }
+
+      function generateFromComposer() {
+        const value = input.value.trim();
+        if (!value) { setError("Describe a lesson or paste a YouTube link first."); input.focus(); return; }
+        if (isYoutubeUrl(value)) startGeneration({ video_url: normalizeYoutubeUrl(value) });
+        else startGeneration({ scenario: value });
+      }
+
+      async function loadPack(packUrl) {
+        const response = await fetch(packUrl, { cache: "no-store" });
+        if (!response.ok) throw new Error("The generated games could not be loaded.");
+        const pack = await response.json();
+        if (!pack || pack.version !== 2 || !Array.isArray(pack.games) || pack.games.length < 1 || pack.games.length > 3) {
+          throw new Error("The generated game pack uses a format this page cannot play.");
+        }
+        for (const game of pack.games) {
+          if (!mechanicInfo[game.mechanic]) throw new Error("One game uses a mechanic this page cannot play.");
+          const assets = [...(game.pieces || []).map(piece => piece.asset), game.scene?.asset, game.chart?.asset].filter(Boolean);
+          if (assets.some(asset => typeof asset !== "string" || !/^assets\/[a-z][a-z0-9-]{0,70}\.svg$/.test(asset))) {
+            throw new Error("A game refers to an invalid SVG asset.");
+          }
+        }
+        activePack = pack;
+        activePackUrl = new URL(packUrl, window.location.href);
+        renderChooser();
+        document.querySelector("#modal-title").textContent = `${pack.games.length} game${pack.games.length === 1 ? "" : "s"} ready`;
+        const source = pack.source || {};
+        document.querySelector("#modal-kicker").textContent = source.type === "youtube" ? `From YouTube · ${source.caption_language || "captions"}` : "Made from your lesson";
+        document.querySelector("#source-note").textContent = source.type === "youtube"
+          ? `Caption language: ${source.caption_language || source.caption_language_code || "unknown"}${source.captions_generated ? " · auto-generated captions" : ""}. Games are based on the retrieved captions.`
+          : "Each game uses a different mechanic when the lesson supports it.";
+        showChooser();
+      }
+
+      function renderChooser() {
+        gameChoices.replaceChildren();
+        activePack.games.forEach((game, index) => {
+          const [name, icon, description] = mechanicInfo[game.mechanic];
+          const button = document.createElement("button");
+          button.className = "game-choice";
+          button.type = "button";
+          button.innerHTML = `<span class="choice-icon" aria-hidden="true">${icon}</span>`;
+          const badge = document.createElement("span"); badge.className = "mechanic-badge"; badge.textContent = name;
+          const title = document.createElement("strong"); title.textContent = game.title;
+          const detail = document.createElement("small"); detail.textContent = game.learning_goal || description;
+          button.append(badge, title, detail);
+          button.addEventListener("click", () => chooseGame(index));
+          gameChoices.append(button);
+        });
+      }
+
+      function showChooser() {
+        chooserView.hidden = false; playView.hidden = true;
+        if (!modal.open) modal.showModal();
+      }
+
+      function assetUrl(path) { return new URL(path, activePackUrl).href; }
+
+      async function chooseGame(index) {
+        activeGame = activePack.games[index];
+        sequenceOrder = [...(activeGame.starting_order || [])];
+        categoryAssignments = {};
+        matchedPieces = new Set();
+        selectedPieceId = null;
+        draggedPieceId = null;
+        placementAssignments = {};
+        currentValues = (activeGame.chart.points || []).map(point => Number(point.start_value));
+        questionIndex = 0;
+        revealedPieces = new Set();
+        solved = false;
+        chooserView.hidden = true; playView.hidden = false;
+        document.querySelector("#game-position").textContent = `Game ${index + 1} of ${activePack.games.length}`;
+        const [name] = mechanicInfo[activeGame.mechanic];
+        document.querySelector("#mechanic-badge").textContent = name;
+        document.querySelector("#piece-count").textContent = activeGame.mechanic === "chart" ? `${activeGame.chart.points.length} SVG points` : `${activeGame.pieces.length} F13 stickers`;
+        document.querySelector("#game-title").textContent = activeGame.title;
+        document.querySelector("#learning-goal").textContent = activeGame.learning_goal;
+        document.querySelector("#game-instruction").textContent = activeGame.instruction;
+        const checkButton = document.querySelector("#check-button");
+        checkButton.hidden = ["matching", "predict"].includes(activeGame.mechanic);
+        checkButton.disabled = false;
+        checkButton.textContent = activeGame.mechanic === "sequence" ? "Check the order" : activeGame.mechanic === "sorting" ? "Check my groups" : activeGame.mechanic === "chart" ? "Check the chart" : "Check placements";
+        document.querySelector("#game-shell").classList.remove("is-solved");
+        feedback.classList.remove("success");
+        feedback.textContent = "Try the challenge, then check your answer.";
+        try { await renderStage(); }
+        catch (error) { feedback.textContent = error.message || "This game could not be opened."; }
+      }
+
+      function pieceById(id) { return activeGame.pieces.find(piece => piece.id === id); }
+
+      function makePieceCard(piece, index, options = {}) {
+        const article = document.createElement("article");
+        article.className = "piece-card";
+        article.dataset.pieceId = piece.id;
+        article.style.setProperty("--piece-index", String(index));
+        if (options.draggable) article.draggable = true;
+        if (options.selected) article.classList.add("selected");
+        if (options.matched) article.classList.add("matched");
+        article.setAttribute("aria-label", piece.label);
+        const artWrap = document.createElement("div"); artWrap.className = "piece-art-wrap";
+        const image = document.createElement("img"); image.className = "piece-art"; image.alt = piece.label; image.src = assetUrl(piece.asset); image.loading = "lazy";
+        artWrap.append(image);
+        const label = document.createElement("p"); label.className = "piece-label"; label.textContent = piece.label;
+        article.append(artWrap, label);
+        if (solved && piece.explanation) { const expl = document.createElement("p"); expl.className = "piece-explanation"; expl.textContent = piece.explanation; article.append(expl); }
+        return article;
+      }
+
+      function runFlipAnimation(previousRects, container) {
+        requestAnimationFrame(() => {
+          for (const card of container.querySelectorAll("[data-piece-id]")) {
+            const previous = previousRects.get(card.dataset.pieceId);
+            if (!previous || typeof card.animate !== "function") continue;
+            const current = card.getBoundingClientRect();
+            const dx = previous.left - current.left; const dy = previous.top - current.top;
+            if (Math.abs(dx) + Math.abs(dy) > 1) card.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "translate(0,0)" }], { duration: 260, easing: "cubic-bezier(.2,.75,.2,1)" });
+          }
+        });
+      }
+
+      function renderSequence() {
+        const old = [...interactionStage.querySelectorAll("[data-piece-id]")];
+        const previous = new Map(old.map(card => [card.dataset.pieceId, card.getBoundingClientRect()]));
+        const list = document.createElement("ol"); list.className = "piece-list";
+        sequenceOrder.forEach((id, index) => {
+          const piece = pieceById(id); if (!piece) return;
+          const card = makePieceCard(piece, index, { draggable: !solved });
+          card.addEventListener("dragstart", event => { draggedPieceId = piece.id; event.dataTransfer.setData("text/plain", piece.id); event.dataTransfer.effectAllowed = "move"; });
+          card.addEventListener("dragover", event => event.preventDefault());
+          card.addEventListener("drop", event => {
+            event.preventDefault(); const from = sequenceOrder.indexOf(draggedPieceId || event.dataTransfer.getData("text/plain")); const to = sequenceOrder.indexOf(piece.id);
+            if (from < 0 || to < 0 || from === to) return;
+            const [moved] = sequenceOrder.splice(from, 1); sequenceOrder.splice(to, 0, moved); renderSequence();
+          });
+          card.addEventListener("dragend", () => { draggedPieceId = null; });
+          const actions = document.createElement("div"); actions.className = "piece-actions";
+          [[-1, "Move earlier", "↑"], [1, "Move later", "↓"]].forEach(([delta, label, icon]) => {
+            const button = document.createElement("button"); button.type = "button"; button.textContent = icon; button.setAttribute("aria-label", `${label}: ${piece.label}`); button.disabled = solved || index + delta < 0 || index + delta >= sequenceOrder.length;
+            button.addEventListener("click", () => { [sequenceOrder[index], sequenceOrder[index + delta]] = [sequenceOrder[index + delta], sequenceOrder[index]]; renderSequence(); }); actions.append(button);
+          });
+          card.append(actions); list.append(card);
+        });
+        interactionStage.replaceChildren(list); runFlipAnimation(previous, list);
+      }
+
+      function renderSorting() {
+        const previousRects = new Map([...interactionStage.querySelectorAll("[data-piece-id]")].map(card => [card.dataset.pieceId, card.getBoundingClientRect()]));
+        const pool = document.createElement("section"); pool.className = "sort-pool";
+        const label = document.createElement("p"); label.className = "section-label"; label.textContent = "Choose an item, then place it in a group — or drag it.";
+        const poolList = document.createElement("div"); poolList.className = "piece-list"; const bins = document.createElement("div"); bins.className = "sort-bins"; const binLists = new Map();
+        for (const category of activeGame.categories) {
+          const bin = document.createElement("section"); bin.className = "category-bin"; bin.setAttribute("aria-label", category.label);
+          const heading = document.createElement("h3"); heading.textContent = category.label;
+          const assign = document.createElement("button"); assign.className = "bin-button"; assign.type = "button"; assign.textContent = "Place selected here";
+          assign.addEventListener("click", () => { if (selectedPieceId && !solved) { categoryAssignments[selectedPieceId] = category.id; selectedPieceId = null; renderSorting(); } });
+          const list = document.createElement("div"); list.className = "piece-list"; bin.append(heading, assign, list);
+          bin.addEventListener("dragover", event => { event.preventDefault(); bin.classList.add("over"); }); bin.addEventListener("dragleave", () => bin.classList.remove("over"));
+          bin.addEventListener("drop", event => { event.preventDefault(); bin.classList.remove("over"); const id = draggedPieceId || event.dataTransfer.getData("text/plain"); if (id && !solved) { categoryAssignments[id] = category.id; selectedPieceId = null; draggedPieceId = null; renderSorting(); } });
+          bins.append(bin); binLists.set(category.id, list);
+        }
+        const orderedPieces = activeGame.starting_order.map(pieceById).filter(Boolean);
+        for (const [index, piece] of orderedPieces.entries()) {
+          const chosen = categoryAssignments[piece.id];
+          const card = makePieceCard(piece, index, { draggable: !solved, selected: selectedPieceId === piece.id });
+          card.tabIndex = solved ? -1 : 0; card.setAttribute("role", "button"); card.setAttribute("aria-pressed", String(selectedPieceId === piece.id));
+          card.addEventListener("click", () => { if (!solved) { selectedPieceId = selectedPieceId === piece.id ? null : piece.id; renderSorting(); } });
+          card.addEventListener("keydown", event => { if (!solved && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); selectedPieceId = selectedPieceId === piece.id ? null : piece.id; renderSorting(); } });
+          card.addEventListener("dragstart", event => { draggedPieceId = piece.id; event.dataTransfer.setData("text/plain", piece.id); event.dataTransfer.effectAllowed = "move"; });
+          card.addEventListener("dragend", () => { draggedPieceId = null; });
+          if (chosen && binLists.has(chosen)) binLists.get(chosen).append(card); else poolList.append(card);
+        }
+        pool.append(label, poolList); interactionStage.replaceChildren(pool, bins); runFlipAnimation(previousRects, interactionStage);
+      }
+
+      function renderMatching() {
+        const pairGroups = new Map();
+        for (const piece of activeGame.pieces) { if (!pairGroups.has(piece.pair_id)) pairGroups.set(piece.pair_id, []); pairGroups.get(piece.pair_id).push(piece); }
+        const pairs = [...pairGroups.values()]; const left = pairs.map(pair => pair[0]); const right = pairs.map(pair => pair[1]).reverse();
+        const columns = document.createElement("div"); columns.className = "match-columns";
+        for (const collection of [left, right]) {
+          const column = document.createElement("div"); column.className = "match-column";
+          collection.forEach((piece, index) => {
+            const button = document.createElement("button"); button.type = "button"; button.className = "match-card";
+            if (selectedPieceId === piece.id) button.classList.add("selected"); if (matchedPieces.has(piece.id)) button.classList.add("matched");
+            const imgWrap = document.createElement("span"); imgWrap.className = "piece-art-wrap"; const img = document.createElement("img"); img.className = "piece-art"; img.alt = piece.label; img.src = assetUrl(piece.asset); imgWrap.append(img);
+            const text = document.createElement("span"); text.className = "piece-label"; text.textContent = piece.label; button.append(imgWrap, text);
+            button.disabled = solved || matchedPieces.has(piece.id);
+            button.addEventListener("click", () => {
+              if (!selectedPieceId) { selectedPieceId = piece.id; feedback.textContent = "Now choose its matching idea."; renderMatching(); return; }
+              if (selectedPieceId === piece.id) { selectedPieceId = null; renderMatching(); return; }
+              const first = pieceById(selectedPieceId); selectedPieceId = null;
+              if (first && first.pair_id === piece.pair_id) {
+                matchedPieces.add(first.id); matchedPieces.add(piece.id); feedback.textContent = "Nice match!";
+                if (matchedPieces.size === activeGame.pieces.length) finishGame();
+              } else feedback.textContent = "Those two do not match yet. Try another pair.";
+              renderMatching();
+            });
+            column.append(button);
+          });
+          columns.append(column);
+        }
+        interactionStage.replaceChildren(columns);
+      }
+
+      async function parseSvgAsset(path) {
+        const response = await fetch(assetUrl(path), { cache: "no-store" });
+        if (!response.ok) throw new Error("An SVG game asset could not be loaded.");
+        const text = await response.text();
+        const documentSvg = new DOMParser().parseFromString(text, "image/svg+xml");
+        const sourceSvg = documentSvg.documentElement;
+        if (sourceSvg.localName !== "svg" || documentSvg.querySelector("parsererror")) throw new Error("An SVG asset could not be read.");
+        for (const forbidden of sourceSvg.querySelectorAll("script, foreignObject")) forbidden.remove();
+        for (const element of sourceSvg.querySelectorAll("*")) {
+          for (const attribute of [...element.attributes]) {
+            if (/^on/i.test(attribute.name)) element.removeAttribute(attribute.name);
+            if (["href", "src"].includes(attribute.name.toLowerCase()) && attribute.value && !attribute.value.startsWith("#")) element.removeAttribute(attribute.name);
+          }
+        }
+        return document.importNode(sourceSvg, true);
+      }
+
+      function renderPlacementPieces() {
+        const list = document.createElement("div"); list.className = "piece-list";
+        activeGame.pieces.forEach((piece, index) => {
+          const card = makePieceCard(piece, index, { draggable: !solved, selected: selectedPieceId === piece.id });
+          if (placementAssignments[piece.target_id] === piece.id) card.classList.add("matched");
+          card.tabIndex = solved ? -1 : 0; card.setAttribute("role", "button");
+          card.addEventListener("click", () => { if (!solved) { selectedPieceId = selectedPieceId === piece.id ? null : piece.id; renderStage(); } });
+          card.addEventListener("keydown", event => { if (!solved && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); selectedPieceId = piece.id; renderStage(); } });
+          card.addEventListener("dragstart", event => { draggedPieceId = piece.id; event.dataTransfer.setData("text/plain", piece.id); event.dataTransfer.effectAllowed = "move"; });
+          card.addEventListener("dragend", () => { draggedPieceId = null; });
+          list.append(card);
+        });
+        return list;
+      }
+
+      async function renderPlacement() {
+        const wrap = document.createElement("div"); wrap.className = "scene-wrap";
+        const svg = await parseSvgAsset(activeGame.scene.asset); svg.classList.add("scene-svg");
+        const targetsById = new Map(activeGame.scene.targets.map(target => [target.id, target]));
+        for (const [targetId, target] of targetsById) {
+          const node = svg.querySelector(`[id="${CSS.escape(targetId)}"][data-role="drop-target"]`);
+          if (!node) throw new Error("A scene target was missing, so this game cannot safely accept drops.");
+          node.classList.add("drop-target"); node.setAttribute("tabindex", solved ? "-1" : "0"); node.setAttribute("role", "button"); node.setAttribute("aria-label", `Drop ${target.label} here`);
+          const title = document.createElementNS("http://www.w3.org/2000/svg", "title"); title.textContent = `${target.label} — drop an item here`; node.prepend(title);
+          node.addEventListener("dragover", event => { event.preventDefault(); node.classList.add("over"); });
+          node.addEventListener("dragleave", () => node.classList.remove("over"));
+          const assign = pieceId => {
+            const piece = pieceById(pieceId); if (!piece || solved) return;
+            placementAssignments[targetId] = pieceId; selectedPieceId = null; draggedPieceId = null; renderStage();
+          };
+          node.addEventListener("drop", event => { event.preventDefault(); node.classList.remove("over"); assign(draggedPieceId || event.dataTransfer.getData("text/plain")); });
+          node.addEventListener("click", () => { if (selectedPieceId) assign(selectedPieceId); });
+          node.addEventListener("keydown", event => { if (!solved && selectedPieceId && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); assign(selectedPieceId); } });
+          if (placementAssignments[targetId]) node.classList.add("target-filled");
+        }
+        wrap.append(svg);
+        const targetsNote = document.createElement("p"); targetsNote.className = "status-note"; targetsNote.textContent = "Choose a sticker, then tap its spot — or drag it onto the picture.";
+        interactionStage.replaceChildren(wrap, targetsNote, renderPlacementPieces());
+      }
+
+      function numberLabel(value, unit = "") { return `${Number(value.toFixed(1)).toLocaleString(undefined, { maximumFractionDigits: 1 })}${unit}`; }
+
+      async function renderChart() {
+        const wrap = document.createElement("div"); wrap.className = "chart-wrap";
+        const svg = await parseSvgAsset(activeGame.chart.asset); svg.classList.add("chart-svg");
+        const points = [...svg.querySelectorAll('circle[data-role="point"]')];
+        const axisLines = [...svg.querySelectorAll('line[data-role="axis"]')];
+        const vertical = axisLines.find(line => Math.abs(Number(line.getAttribute("x1")) - Number(line.getAttribute("x2"))) < .01);
+        const series = svg.querySelector('[data-role="series"]');
+        if (points.length !== activeGame.chart.points.length || !vertical || !series) throw new Error("F13's chart parts were not individually identifiable, so point dragging is unavailable for this game.");
+        const plotTop = Math.min(Number(vertical.getAttribute("y1")), Number(vertical.getAttribute("y2")));
+        const plotBottom = Math.max(Number(vertical.getAttribute("y1")), Number(vertical.getAttribute("y2")));
+        const minimum = Number(activeGame.chart.minimum); const maximum = Number(activeGame.chart.maximum);
+        if (!Number.isFinite(plotTop) || !Number.isFinite(plotBottom) || plotBottom <= plotTop || maximum <= minimum) throw new Error("The chart axes could not be read.");
+        const yForValue = value => plotBottom - ((value - minimum) / (maximum - minimum)) * (plotBottom - plotTop);
+        const valuesLabel = document.createElement("p"); valuesLabel.className = "status-note"; valuesLabel.textContent = "Values to plot";
+        const targetReadout = document.createElement("div"); targetReadout.className = "chart-values";
+        activeGame.chart.points.forEach(point => { const chip = document.createElement("span"); chip.className = "chart-value"; chip.textContent = `${point.label}: ${numberLabel(point.target_value, activeGame.chart.unit)}`; targetReadout.append(chip); });
+        const currentLabel = document.createElement("p"); currentLabel.className = "status-note"; currentLabel.textContent = "Current chart values";
+        const valuesReadout = document.createElement("div"); valuesReadout.className = "chart-values";
+        function updateChart() {
+          points.forEach((point, index) => { point.setAttribute("cy", String(yForValue(currentValues[index]))); point.id = `chart-point-${activeGame.chart.points[index].id}`; point.setAttribute("data-game-point-id", activeGame.chart.points[index].id); point.setAttribute("tabindex", solved ? "-1" : "0"); point.setAttribute("aria-label", `${activeGame.chart.points[index].label}: ${numberLabel(currentValues[index], activeGame.chart.unit)}`); });
+          const d = points.map((point, index) => `${index === 0 ? "M" : "L"}${point.getAttribute("cx")} ${point.getAttribute("cy")}`).join("");
+          for (const path of series.querySelectorAll("path")) path.setAttribute("d", d);
+          valuesReadout.replaceChildren();
+          activeGame.chart.points.forEach((point, index) => { const chip = document.createElement("span"); chip.className = "chart-value"; chip.textContent = `${point.label}: ${numberLabel(currentValues[index], activeGame.chart.unit)}`; valuesReadout.append(chip); });
+        }
+        const yTicks = [...svg.querySelectorAll('text[data-role="tick"]')]
+          .filter(text => Number(text.getAttribute("x")) < Number(vertical.getAttribute("x1")) + 1)
+          .sort((a, b) => Number(a.getAttribute("y")) - Number(b.getAttribute("y")));
+        yTicks.forEach((tick, index) => { const fraction = yTicks.length < 2 ? 0 : index / (yTicks.length - 1); tick.textContent = numberLabel(maximum - fraction * (maximum - minimum), activeGame.chart.unit); });
+
+        let activePoint = null;
+        function movePoint(event) {
+          if (activePoint === null) return;
+          const matrix = svg.getScreenCTM(); if (!matrix) return;
+          const point = svg.createSVGPoint(); point.x = event.clientX; point.y = event.clientY;
+          const local = point.matrixTransform(matrix.inverse());
+          const raw = maximum - (local.y - plotTop) / (plotBottom - plotTop) * (maximum - minimum);
+          const rounded = Math.round(Math.max(minimum, Math.min(maximum, raw)) * 10) / 10;
+          currentValues[activePoint] = rounded; updateChart();
+        }
+        points.forEach((point, index) => {
+          point.addEventListener("pointerdown", event => { if (solved) return; activePoint = index; point.setPointerCapture(event.pointerId); movePoint(event); event.preventDefault(); });
+          point.addEventListener("pointermove", movePoint);
+          point.addEventListener("pointerup", () => { activePoint = null; });
+          point.addEventListener("pointercancel", () => { activePoint = null; });
+          point.addEventListener("keydown", event => { if (solved || !["ArrowUp", "ArrowDown"].includes(event.key)) return; event.preventDefault(); const step = (maximum - minimum) / 20; currentValues[index] = Math.round(Math.max(minimum, Math.min(maximum, currentValues[index] + (event.key === "ArrowUp" ? step : -step))) * 10) / 10; updateChart(); });
+        });
+        updateChart(); wrap.append(svg);
+        const info = document.createElement("div");
+        if (activeGame.chart.illustrative) { const tag = document.createElement("span"); tag.className = "illustrative-tag"; tag.textContent = "Illustrative data"; info.append(tag); }
+        info.append(valuesLabel, targetReadout, currentLabel, valuesReadout); interactionStage.replaceChildren(wrap, info);
+      }
+
+      function renderPredict() {
+        const board = document.createElement("div"); board.className = "reveal-board";
+        activeGame.pieces.forEach(piece => {
+          const slot = document.createElement("div"); slot.className = "reveal-slot";
+          if (revealedPieces.has(piece.id)) { const image = document.createElement("img"); image.className = "reveal-art"; image.alt = piece.label; image.src = assetUrl(piece.asset); slot.append(image); const label = document.createElement("span"); label.className = "piece-label"; label.textContent = piece.label; slot.append(label); }
+          else slot.textContent = "What happens next?";
+          board.append(slot);
+        });
+        if (questionIndex >= activeGame.questions.length) { interactionStage.replaceChildren(board); return; }
+        const question = activeGame.questions[questionIndex];
+        const card = document.createElement("section"); card.className = "question-card";
+        const heading = document.createElement("h3"); heading.textContent = `Prediction ${questionIndex + 1} of ${activeGame.questions.length}: ${question.prompt}`;
+        const options = document.createElement("div"); options.className = "option-grid";
+        for (const option of question.options) {
+          const button = document.createElement("button"); button.type = "button"; button.className = "option-button"; button.textContent = option.label;
+          button.addEventListener("click", () => {
+            if (option.id === question.correct_option_id) {
+              revealedPieces.add(question.reveal_piece_id); questionIndex += 1;
+              if (questionIndex >= activeGame.questions.length) { solved = true; finishGame(); }
+              else { feedback.textContent = "Good prediction! See what happens next."; renderPredict(); }
+            } else { feedback.textContent = "Not quite — think about the clue in the lesson and try again."; }
+          }); options.append(button);
+        }
+        card.append(heading, options); interactionStage.replaceChildren(board, card);
+      }
+
+      async function renderStage() {
+        if (!activeGame) return;
+        if (activeGame.mechanic === "sequence") renderSequence();
+        else if (activeGame.mechanic === "sorting") renderSorting();
+        else if (activeGame.mechanic === "matching") renderMatching();
+        else if (activeGame.mechanic === "placement") await renderPlacement();
+        else if (activeGame.mechanic === "chart") await renderChart();
+        else if (activeGame.mechanic === "predict") renderPredict();
+      }
+
+      function finishGame() {
+        solved = true;
+        feedback.textContent = activeGame.success_message;
+        feedback.classList.add("success");
+        gameShell.classList.add("is-solved");
+        document.querySelector("#check-button").disabled = true;
+        renderStage();
+      }
+
+      function checkAnswer() {
+        if (!activeGame || solved) return;
+        let correct = false;
+        if (activeGame.mechanic === "sequence") {
+          correct = sequenceOrder.every((id, index) => id === activeGame.correct_order[index]);
+          if (!correct) feedback.textContent = "Not quite. Think about what happens first, next, and last.";
+        } else if (activeGame.mechanic === "sorting") {
+          const allPlaced = activeGame.pieces.every(piece => categoryAssignments[piece.id]);
+          correct = allPlaced && activeGame.pieces.every(piece => categoryAssignments[piece.id] === piece.category_id);
+          if (!allPlaced) feedback.textContent = "Place every item into a group before checking.";
+          else if (!correct) feedback.textContent = "Some items need another look. Recheck what belongs together.";
+        } else if (activeGame.mechanic === "placement") {
+          const allPlaced = activeGame.pieces.every(piece => placementAssignments[piece.target_id]);
+          correct = allPlaced && activeGame.pieces.every(piece => placementAssignments[piece.target_id] === piece.id);
+          if (!allPlaced) feedback.textContent = "Place every sticker on the picture before checking.";
+          else if (!correct) feedback.textContent = "A few stickers are in the wrong place. Look closely at the scene.";
+        } else if (activeGame.mechanic === "chart") {
+          const tolerance = Math.max((activeGame.chart.maximum - activeGame.chart.minimum) / 100, .1);
+          correct = activeGame.chart.points.every((point, index) => Math.abs(currentValues[index] - point.target_value) <= tolerance);
+          if (!correct) feedback.textContent = "Keep adjusting the points until the chart shows the lesson data.";
+        }
+        if (correct) finishGame(); else feedback.classList.remove("success");
+      }
+
+      function resetGame() {
+        if (!activeGame) return;
+        sequenceOrder = [...(activeGame.starting_order || [])]; categoryAssignments = {}; matchedPieces = new Set(); selectedPieceId = null; draggedPieceId = null; placementAssignments = {};
+        currentValues = (activeGame.chart.points || []).map(point => Number(point.start_value)); questionIndex = 0; revealedPieces = new Set(); solved = false;
+        gameShell.classList.remove("is-solved"); feedback.classList.remove("success"); feedback.textContent = "Try the challenge, then check your answer.";
+        document.querySelector("#check-button").disabled = false;
+        renderStage();
+      }
+
+      async function loadVideoExamples() {
+        try {
+          const response = await fetch("/examples.json", { cache: "no-store" });
+          if (!response.ok) return;
+          const config = await response.json();
+          if (!Array.isArray(config.videos) || !config.videos.length) return;
+          const grid = document.querySelector("#video-grid");
+          config.videos.slice(0, 3).forEach(video => {
+            if (!video || typeof video.url !== "string" || typeof video.title !== "string") return;
+            const card = document.createElement("button"); card.type = "button"; card.className = "video-card";
+            const thumb = document.createElement("span"); thumb.className = "video-thumb";
+            const match = video.url.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([A-Za-z0-9_-]{11})/);
+            if (match) { const image = document.createElement("img"); image.src = `https://img.youtube.com/vi/${match[1]}/hqdefault.jpg`; image.alt = ""; image.loading = "lazy"; thumb.append(image); }
+            const play = document.createElement("span"); play.className = "play-mark"; play.textContent = "▶"; thumb.append(play);
+            const copy = document.createElement("span"); copy.className = "video-copy";
+            const title = document.createElement("strong"); title.className = "video-title"; title.textContent = video.title;
+            const channel = document.createElement("span"); channel.className = "video-channel"; channel.textContent = video.channel || "YouTube lesson";
+            copy.append(title, channel); card.append(thumb, copy);
+            card.addEventListener("click", () => startGeneration({ video_url: video.url })); grid.append(card);
+          });
+          if (grid.childElementCount) document.querySelector("#video-examples").hidden = false;
+        } catch { /* The composer remains usable when no example list has been added yet. */ }
+      }
+
+      async function loadLatestGames() {
+        try {
+          const response = await fetch("/api/latest", { cache: "no-store" });
+          if (!response.ok) return;
+          const result = await response.json();
+          if (typeof result.game_pack !== "string" || !result.game_pack) return;
+          const latestButton = document.querySelector("#latest-button");
+          latestButton.hidden = false;
+          latestButton.addEventListener("click", async () => {
+            setError("");
+            try { await loadPack(result.game_pack.startsWith("/") ? result.game_pack : `/${result.game_pack}`); }
+            catch (error) { setError(error.message || "The latest games could not be opened."); }
+          });
+        } catch { /* The page remains ready to generate a new pack. */ }
+      }
+
+      generateButton.addEventListener("click", generateFromComposer);
+      document.querySelector("#check-button").addEventListener("click", checkAnswer);
+      document.querySelector("#reset-button").addEventListener("click", resetGame);
+      document.querySelector("#back-to-games").addEventListener("click", showChooser);
+      document.querySelector("#close-modal").addEventListener("click", () => modal.close());
+      modal.addEventListener("click", event => { if (event.target === modal) modal.close(); });
+      loadVideoExamples();
+      loadLatestGames();
+    </script>
+  </body>
+</html>

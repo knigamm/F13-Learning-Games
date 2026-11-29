@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src file:;"
+    />
+    <title>Boiling Point · F13 Experiment</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #172239;
+        background: #f2f6fc;
+      }
+
+      * { box-sizing: border-box; }
+
+      body { margin: 0; min-height: 100vh; padding: 36px 20px; }
+
+      main { width: min(1120px, 100%); margin: 0 auto; }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        color: #6258c8;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1 { margin: 0; font-size: clamp(30px, 5vw, 46px); letter-spacing: -0.045em; }
+
+      .intro { max-width: 650px; margin: 10px 0 26px; color: #657187; line-height: 1.6; }
+
+      .game {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 280px;
+        gap: 20px;
+        align-items: stretch;
+      }
+
+      .scene {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 1024 / 688;
+        border: 1px solid #e0e6f0;
+        border-radius: 22px;
+        background: #f5f8ff;
+        box-shadow: 0 18px 50px rgb(38 57 91 / 10%);
+      }
+
+      .scene > img,
+      .scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+      .scene > img { object-fit: contain; }
+
+      .effects { pointer-events: none; }
+
+      .steam-wisp {
+        fill: none;
+        stroke: #ffffff;
+        stroke-width: 10;
+        stroke-linecap: round;
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: center;
+        filter: drop-shadow(0 0 3px #91bedc);
+      }
+
+      .scene[data-boiling="true"] .steam-wisp {
+        animation: rise 2.2s ease-out infinite;
+      }
+
+      .scene[data-boiling="true"] .steam-wisp:nth-of-type(2) { animation-delay: 0.7s; }
+      .scene[data-boiling="true"] .steam-wisp:nth-of-type(3) { animation-delay: 1.4s; }
+
+      @keyframes rise {
+        0% { opacity: 0; transform: translateY(12px) scale(0.82); }
+        22% { opacity: 0.95; }
+        100% { opacity: 0; transform: translateY(-48px) scale(1.12); }
+      }
+
+      .controls {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 26px;
+        border: 1px solid #e4e9f1;
+        border-radius: 22px;
+        background: white;
+        box-shadow: 0 18px 50px rgb(38 57 91 / 7%);
+      }
+
+      .mission {
+        display: inline-flex;
+        align-self: flex-start;
+        margin-bottom: 18px;
+        padding: 7px 10px;
+        border-radius: 999px;
+        background: #f0edff;
+        color: #5648b8;
+        font-size: 12px;
+        font-weight: 750;
+      }
+
+      h2 { margin: 0 0 8px; font-size: 21px; letter-spacing: -0.025em; }
+
+      .hint { margin: 0 0 24px; color: #68758b; font-size: 14px; line-height: 1.5; }
+
+      .temperature {
+        display: flex;
+        align-items: baseline;
+        gap: 5px;
+        margin-bottom: 20px;
+        color: #253651;
+      }
+
+      #temperature-value { font-size: 54px; font-weight: 800; letter-spacing: -0.06em; }
+
+      .unit { color: #7c8799; font-size: 20px; }
+
+      input[type="range"] { width: 100%; accent-color: #6659d7; cursor: pointer; }
+
+      .range-labels {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 7px;
+        color: #8a94a4;
+        font-size: 12px;
+      }
+
+      #feedback {
+        min-height: 52px;
+        margin: 22px 0 0;
+        padding: 13px 14px;
+        border-radius: 12px;
+        background: #f2f5fa;
+        color: #59667a;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .scene[data-boiling="true"] + .controls #feedback {
+        background: #eaf8f0;
+        color: #1d7046;
+      }
+
+      .credit { margin: 16px 2px 0; color: #8490a1; font-size: 12px; }
+
+      @media (max-width: 760px) {
+        body { padding: 24px 14px; }
+        .game { grid-template-columns: 1fr; }
+        .controls { padding: 22px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .scene[data-boiling="true"] .steam-wisp { animation: none; opacity: 0.75; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">F13 Espresso · Interaction experiment</p>
+      <h1>Help the water boil</h1>
+      <p class="intro">Adjust the heat. When the water reaches 100°C, the steam animation starts.</p>
+      <section class="game" aria-label="Boiling point mini game">
+        <div class="scene" id="scene" data-boiling="false">
+          <img src="./artifacts/boiling-water-lab.svg" alt="A scientist heating a kettle on a hot plate" />
+          <svg class="effects" viewBox="0 0 1024 688" preserveAspectRatio="none" aria-hidden="true">
+            <rect x="220" y="0" width="190" height="226" fill="#f5f8ff" />
+            <path class="steam-wisp" d="M292 231 C270 210 315 193 291 170 C270 150 311 129 292 104" />
+            <path class="steam-wisp" d="M326 231 C350 205 307 188 331 164 C354 141 313 121 331 94" />
+            <path class="steam-wisp" d="M354 230 C334 211 373 194 352 173 C334 153 369 134 354 111" />
+          </svg>
+        </div>
+        <aside class="controls">
+          <span class="mission">SCIENCE MISSION</span>
+          <h2>Reach the boiling point</h2>
+          <p class="hint">Move the heat control to raise the water temperature.</p>
+          <div class="temperature" aria-live="polite">
+            <output id="temperature-value" for="heat">20</output>
+            <span class="unit">°C</span>
+          </div>
+          <label for="heat">Heat control</label>
+          <input id="heat" type="range" min="20" max="100" value="20" step="1" />
+          <div class="range-labels"><span>20°C</span><span>100°C</span></div>
+          <p id="feedback" role="status">Keep heating. Watch for steam at 100°C.</p>
+        </aside>
+      </section>
+      <p class="credit">The scene is F13 artwork. The temperature control and steam animation are added by the demo.</p>
+    </main>
+    <script>
+      const heatControl = document.querySelector("#heat");
+      const temperatureValue = document.querySelector("#temperature-value");
+      const scene = document.querySelector("#scene");
+      const feedback = document.querySelector("#feedback");
+
+      heatControl.addEventListener("input", () => {
+        const temperature = Number(heatControl.value);
+        const boiling = temperature >= 100;
+        temperatureValue.value = String(temperature);
+        scene.dataset.boiling = String(boiling);
+        feedback.textContent = boiling
+          ? "Boiling point reached! Steam is rising."
+          : "Keep heating. Watch for steam at 100°C.";
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';"
+    />
+    <title>F13 SVG Workbench</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #172239;
+        background: #f2f5fa;
+      }
+
+      * { box-sizing: border-box; }
+
+      body { min-height: 100vh; margin: 0; padding: 30px 22px; }
+
+      main { width: min(1440px, 100%); margin: 0 auto; }
+
+      header { margin-bottom: 22px; }
+
+      .eyebrow {
+        margin: 0 0 7px;
+        color: #6258c8;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.04em; }
+
+      .intro { max-width: 760px; margin: 9px 0 0; color: #647187; line-height: 1.55; }
+
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+        margin: 22px 0 16px;
+      }
+
+      input[type="file"] {
+        width: min(100%, 480px);
+        padding: 9px;
+        border: 1px solid #dce2ed;
+        border-radius: 11px;
+        background: white;
+        color: #526078;
+      }
+
+      #file-status { color: #66748a; font-size: 13px; }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 16px;
+        align-items: stretch;
+      }
+
+      .stage-card,
+      .panel {
+        overflow: hidden;
+        border: 1px solid #e1e6ef;
+        border-radius: 18px;
+        background: white;
+        box-shadow: 0 14px 38px rgb(38 57 91 / 7%);
+      }
+
+      .stage-card { min-height: 650px; padding: 16px; }
+
+      .stage-heading,
+      .panel-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      h2 { margin: 0; font-size: 15px; }
+
+      .muted { color: #8792a3; font-size: 12px; }
+
+      #stage {
+        min-height: 580px;
+        height: calc(100vh - 190px);
+        display: grid;
+        place-items: center;
+        overflow: auto;
+        padding: 18px;
+        border: 1px solid #e7ebf2;
+        border-radius: 12px;
+        background-color: #fff;
+        background-image: linear-gradient(45deg, #eff2f7 25%, transparent 25%),
+          linear-gradient(-45deg, #eff2f7 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, #eff2f7 75%),
+          linear-gradient(-45deg, transparent 75%, #eff2f7 75%);
+        background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+        background-size: 16px 16px;
+      }
+
+      #svg-host { display: grid; width: 100%; height: 100%; place-items: center; }
+
+      #svg-host[hidden] { display: none; }
+
+      #svg-host > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+      #empty-state {
+        max-width: 440px;
+        padding: 18px;
+        color: #78859a;
+        text-align: center;
+        line-height: 1.6;
+      }
+
+      .panel { display: flex; min-height: 650px; flex-direction: column; padding: 16px; }
+
+      .summary {
+        margin: 0 0 14px;
+        padding: 10px 11px;
+        border-radius: 10px;
+        background: #f4f6fb;
+        color: #59677e;
+        font-size: 12px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+
+      #element-list {
+        display: flex;
+        min-height: 100px;
+        max-height: 250px;
+        flex-direction: column;
+        gap: 5px;
+        overflow: auto;
+        margin-bottom: 14px;
+        padding: 2px 4px 2px 0;
+      }
+
+      .element-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        padding: 8px 9px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: transparent;
+        color: #37455d;
+        cursor: pointer;
+        font: inherit;
+        text-align: left;
+      }
+
+      .element-row:hover { background: #f5f6fb; }
+
+      .element-row[aria-pressed="true"] {
+        border-color: #d9d3ff;
+        background: #f1efff;
+        color: #5143b4;
+      }
+
+      .element-id { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+
+      .element-bounds { flex: none; color: #8994a5; font-size: 10px; }
+
+      .control-label { display: block; margin: 11px 0 6px; color: #536078; font-size: 12px; font-weight: 700; }
+
+      .actions { display: flex; flex-wrap: wrap; gap: 7px; }
+
+      button.action {
+        min-height: 34px;
+        padding: 7px 10px;
+        border: 1px solid #dce2ed;
+        border-radius: 8px;
+        background: white;
+        color: #38465c;
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+      }
+
+      button.action:hover:not(:disabled) { border-color: #bcb4f0; background: #f7f6ff; }
+
+      button.action:disabled { cursor: not-allowed; opacity: 0.45; }
+
+      input[type="range"] { width: 100%; accent-color: #675bd4; }
+
+      input[type="color"] {
+        width: 42px;
+        height: 34px;
+        padding: 3px;
+        border: 1px solid #dce2ed;
+        border-radius: 8px;
+        background: white;
+        cursor: pointer;
+      }
+
+      .selection-note { min-height: 34px; margin: 9px 0 0; color: #7a879a; font-size: 11px; line-height: 1.45; }
+
+      .wb-selected { filter: drop-shadow(0 0 5px #ff8b36); }
+
+      .wb-target { cursor: pointer; }
+
+      .wb-wrapper {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+
+      .wb-wrapper.wb-pulse { animation: wb-pulse 1.1s ease-in-out 2; }
+
+      @keyframes wb-pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.12); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .wb-wrapper.wb-pulse { animation-duration: 2.5s; }
+      }
+
+      @media (max-width: 980px) {
+        .workspace { grid-template-columns: minmax(0, 1fr) 300px; }
+      }
+
+      @media (max-width: 760px) {
+        body { padding: 20px 12px; }
+        .workspace { grid-template-columns: 1fr; }
+        .stage-card, .panel { min-height: auto; }
+        #stage { height: 58vh; min-height: 340px; }
+        .panel { max-height: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">F13 Espresso · Phase 0</p>
+        <h1>SVG Component Workbench</h1>
+        <p class="intro">Load an F13 SVG inline, inspect its groups and bounds, select a shape, then pulse, move, recolor, or fade it. Changes stay in this page; your source SVG is not edited.</p>
+      </header>
+      <div class="topbar">
+        <input id="file-picker" type="file" accept=".svg,image/svg+xml" aria-label="Choose an SVG file" />
+        <span id="file-status" role="status">Choose an SVG to begin</span>
+      </div>
+      <section class="workspace">
+        <div class="stage-card">
+          <div class="stage-heading">
+            <h2>SVG canvas</h2>
+            <span id="canvas-info" class="muted">No SVG loaded</span>
+          </div>
+          <div id="stage">
+            <div id="svg-host" hidden></div>
+            <p id="empty-state">Try <code>artifacts/chart-workbench.svg</code> or another generated SVG. Select a group on the right or click a shape in the canvas.</p>
+          </div>
+        </div>
+        <aside class="panel">
+          <div class="panel-heading">
+            <h2>SVG elements</h2>
+            <span id="group-count" class="muted">0 elements</span>
+          </div>
+          <p id="selection-summary" class="summary">No element selected</p>
+          <div id="element-list" aria-label="SVG group list"></div>
+          <label class="control-label" for="opacity">Opacity</label>
+          <input id="opacity" type="range" min="10" max="100" value="100" disabled />
+          <div class="control-label">Recolor selected group</div>
+          <div class="actions">
+            <input id="color" type="color" value="#7357d8" aria-label="Choose fill color" disabled />
+            <button id="apply-color" class="action" disabled>Apply tint</button>
+            <button id="reset" class="action" disabled>Reset group</button>
+          </div>
+          <div class="control-label">Transform selected group</div>
+          <div class="actions">
+            <button class="action nudge" data-x="-12" data-y="0" disabled>← 12</button>
+            <button class="action nudge" data-x="12" data-y="0" disabled>→ 12</button>
+            <button class="action nudge" data-x="0" data-y="-12" disabled>↑ 12</button>
+            <button class="action nudge" data-x="0" data-y="12" disabled>↓ 12</button>
+            <button id="pulse" class="action" disabled>Pulse</button>
+          </div>
+          <p id="selection-note" class="selection-note">Choose an element to see its SVG-space bounding box.</p>
+        </aside>
+      </section>
+    </main>
+    <script>
+      const svgNamespace = "http://www.w3.org/2000/svg";
+      const filePicker = document.querySelector("#file-picker");
+      const fileStatus = document.querySelector("#file-status");
+      const canvasInfo = document.querySelector("#canvas-info");
+      const svgHost = document.querySelector("#svg-host");
+      const emptyState = document.querySelector("#empty-state");
+      const elementList = document.querySelector("#element-list");
+      const groupCount = document.querySelector("#group-count");
+      const selectionSummary = document.querySelector("#selection-summary");
+      const selectionNote = document.querySelector("#selection-note");
+      const opacityControl = document.querySelector("#opacity");
+      const colorControl = document.querySelector("#color");
+      const applyColorButton = document.querySelector("#apply-color");
+      const resetButton = document.querySelector("#reset");
+      const pulseButton = document.querySelector("#pulse");
+      const nudgeButtons = [...document.querySelectorAll(".nudge")];
+      let loadedSvg;
+      let selectableTargets = [];
+      let selectedTarget;
+
+      function localName(element) {
+        return element.localName.toLowerCase();
+      }
+
+      function validateSvgText(svgText) {
+        if (/<!\s*(DOCTYPE|ENTITY)/i.test(svgText)) {
+          throw new Error("Document types and entities are not allowed in the SVG.");
+        }
+        if (/<\?xml-stylesheet\b/i.test(svgText)) {
+          throw new Error("External stylesheet instructions are not allowed in the SVG.");
+        }
+
+        const parsed = new DOMParser().parseFromString(svgText, "image/svg+xml");
+        if (parsed.querySelector("parsererror")) throw new Error("The file is not well-formed SVG/XML.");
+        const root = parsed.documentElement;
+        if (localName(root) !== "svg" || root.namespaceURI !== svgNamespace) {
+          throw new Error("The file does not have an SVG root element.");
+        }
+
+        for (const element of [root, ...root.querySelectorAll("*")]) {
+          if (["script", "foreignobject", "iframe", "object", "embed"].includes(localName(element))) {
+            throw new Error(`The SVG contains a prohibited ${localName(element)} element.`);
+          }
+          for (const attribute of [...element.attributes]) {
+            const name = attribute.localName.toLowerCase();
+            const value = attribute.value.trim();
+            if (name.startsWith("on")) throw new Error("The SVG contains an event handler.");
+            if (["href", "src"].includes(name) && value && !value.startsWith("#")) {
+              throw new Error("External resources are not allowed in the SVG.");
+            }
+            if (name === "style") {
+              if (/@import/i.test(value)) throw new Error("External stylesheets are not allowed in the SVG.");
+              for (const reference of value.matchAll(/url\((.*?)\)/gi)) {
+                if (!reference[1].trim().replace(/[\"']/g, "").startsWith("#")) {
+                  throw new Error("External resources are not allowed in the SVG.");
+                }
+              }
+            }
+          }
+          if (localName(element) === "style") {
+            const styleText = element.textContent || "";
+            if (/@import/i.test(styleText)) throw new Error("External stylesheets are not allowed in the SVG.");
+            for (const reference of styleText.matchAll(/url\((.*?)\)/gi)) {
+              if (!reference[1].trim().replace(/[\"']/g, "").startsWith("#")) {
+                throw new Error("External resources are not allowed in the SVG.");
+              }
+            }
+          }
+        }
+        return parsed;
+      }
+
+      function setControlsEnabled(enabled) {
+        for (const control of [opacityControl, colorControl, applyColorButton, resetButton, pulseButton, ...nudgeButtons]) {
+          control.disabled = !enabled;
+        }
+      }
+
+      function getTargets(svg) {
+        return [...svg.querySelectorAll("g,path,rect,circle,ellipse,polygon,polyline,line,text")];
+      }
+
+      function groupBounds(group) {
+        try {
+          const bounds = group.getBBox();
+          return `x ${Math.round(bounds.x)}, y ${Math.round(bounds.y)} · ${Math.round(bounds.width)}×${Math.round(bounds.height)}`;
+        } catch {
+          return "bounds unavailable";
+        }
+      }
+
+      function createTarget(element, index) {
+        const wrapper = document.createElementNS(svgNamespace, "g");
+        wrapper.classList.add("wb-wrapper");
+        element.parentNode.insertBefore(wrapper, element);
+        wrapper.appendChild(element);
+        element.classList.add("wb-target");
+        const target = {
+          element,
+          wrapper,
+          name: element.id || `${localName(element)}-${index + 1}`,
+          offsetX: 0,
+          offsetY: 0,
+          originalOpacity: element.style.opacity,
+          originalStyles: new Map(),
+        };
+        element.addEventListener("click", event => {
+          event.stopPropagation();
+          selectTarget(target);
+        });
+        return target;
+      }
+
+      function renderTargetList() {
+        elementList.replaceChildren();
+        selectableTargets.forEach((target, index) => {
+          const row = document.createElement("button");
+          row.className = "element-row";
+          row.type = "button";
+          row.setAttribute("aria-pressed", "false");
+          const id = document.createElement("span");
+          id.className = "element-id";
+          id.textContent = `${localName(target.element)} · ${target.name}`;
+          const bounds = document.createElement("span");
+          bounds.className = "element-bounds";
+          bounds.textContent = groupBounds(target.element);
+          row.append(id, bounds);
+          row.addEventListener("click", () => selectTarget(target));
+          elementList.append(row);
+          target.row = row;
+          target.index = index;
+        });
+        groupCount.textContent = `${selectableTargets.length} elements`;
+      }
+
+      function selectTarget(target) {
+        if (selectedTarget) {
+          selectedTarget.element.classList.remove("wb-selected");
+          selectedTarget.row?.setAttribute("aria-pressed", "false");
+        }
+        selectedTarget = target;
+        target.element.classList.add("wb-selected");
+        target.row?.setAttribute("aria-pressed", "true");
+        selectionSummary.textContent = `Selected #${target.name}`;
+        selectionNote.textContent = `SVG bounds: ${groupBounds(target.element)}. Coordinates use the graphic's viewBox.`;
+        opacityControl.value = String(Math.round((Number(target.element.style.opacity || 1)) * 100));
+        setControlsEnabled(true);
+      }
+
+      function loadSvgFile(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = validateSvgText(String(reader.result));
+            const importedSvg = document.importNode(parsed.documentElement, true);
+            importedSvg.style.width = "100%";
+            importedSvg.style.height = "100%";
+            importedSvg.style.maxWidth = "100%";
+            importedSvg.style.maxHeight = "100%";
+            svgHost.replaceChildren(importedSvg);
+            svgHost.hidden = false;
+            emptyState.hidden = true;
+            loadedSvg = importedSvg;
+            selectableTargets = getTargets(importedSvg).map(createTarget);
+            renderTargetList();
+            selectedTarget = undefined;
+            selectionSummary.textContent = "Select a group from the list or canvas";
+            selectionNote.textContent = "Each row shows the element's bounds in SVG coordinates.";
+            setControlsEnabled(false);
+            canvasInfo.textContent = `${importedSvg.getAttribute("viewBox") || "SVG"} · ${selectableTargets.length} groups`;
+            fileStatus.textContent = `${file.name} · ${(file.size / 1024).toFixed(1)} KB`;
+            if (!selectableTargets.length) {
+              selectionNote.textContent = "No selectable SVG shapes found in this file.";
+            }
+          } catch (error) {
+            fileStatus.textContent = error.message;
+            svgHost.hidden = true;
+            emptyState.hidden = false;
+          }
+        };
+        reader.onerror = () => { fileStatus.textContent = "Could not read that file."; };
+        reader.readAsText(file);
+      }
+
+      filePicker.addEventListener("change", () => {
+        const file = filePicker.files[0];
+        if (!file) return;
+        if (!file.name.toLowerCase().endsWith(".svg") || file.size > 5_000_000) {
+          fileStatus.textContent = "Choose an SVG file smaller than 5 MB.";
+          filePicker.value = "";
+          return;
+        }
+        loadSvgFile(file);
+      });
+
+      opacityControl.addEventListener("input", () => {
+        if (selectedTarget) selectedTarget.element.style.opacity = String(Number(opacityControl.value) / 100);
+      });
+
+      applyColorButton.addEventListener("click", () => {
+        if (!selectedTarget) return;
+        const visualSelector = "path,rect,circle,ellipse,polygon,polyline,line,text";
+        const shapes = [
+          ...(selectedTarget.element.matches(visualSelector) ? [selectedTarget.element] : []),
+          ...selectedTarget.element.querySelectorAll(visualSelector),
+        ];
+        for (const shape of shapes) {
+          if (!selectedTarget.originalStyles.has(shape)) {
+            selectedTarget.originalStyles.set(shape, {
+              fill: shape.style.getPropertyValue("fill"),
+              fillPriority: shape.style.getPropertyPriority("fill"),
+              stroke: shape.style.getPropertyValue("stroke"),
+              strokePriority: shape.style.getPropertyPriority("stroke"),
+            });
+          }
+          const computedStyle = window.getComputedStyle(shape);
+          if (computedStyle.fill !== "none") shape.style.setProperty("fill", colorControl.value, "important");
+          if (computedStyle.stroke !== "none") shape.style.setProperty("stroke", colorControl.value, "important");
+        }
+        selectionNote.textContent = `Tinted ${shapes.length} vector shape(s). Reset restores the original fills.`;
+      });
+
+      pulseButton.addEventListener("click", () => {
+        if (!selectedTarget) return;
+        selectedTarget.wrapper.classList.remove("wb-pulse");
+        void selectedTarget.wrapper.getBBox();
+        selectedTarget.wrapper.classList.add("wb-pulse");
+        selectedTarget.wrapper.addEventListener("animationend", () => {
+          selectedTarget.wrapper.classList.remove("wb-pulse");
+        }, { once: true });
+      });
+
+      for (const button of nudgeButtons) {
+        button.addEventListener("click", () => {
+          if (!selectedTarget) return;
+          selectedTarget.offsetX += Number(button.dataset.x);
+          selectedTarget.offsetY += Number(button.dataset.y);
+          selectedTarget.wrapper.setAttribute("transform", `translate(${selectedTarget.offsetX} ${selectedTarget.offsetY})`);
+          selectionNote.textContent = `Moved group to offset ${selectedTarget.offsetX}, ${selectedTarget.offsetY} SVG units.`;
+        });
+      }
+
+      resetButton.addEventListener("click", () => {
+        if (!selectedTarget) return;
+        selectedTarget.wrapper.removeAttribute("transform");
+        selectedTarget.offsetX = 0;
+        selectedTarget.offsetY = 0;
+        selectedTarget.element.style.opacity = selectedTarget.originalOpacity;
+        for (const [shape, original] of selectedTarget.originalStyles) {
+          shape.style.removeProperty("fill");
+          shape.style.removeProperty("stroke");
+          if (original.fill) shape.style.setProperty("fill", original.fill, original.fillPriority);
+          if (original.stroke) shape.style.setProperty("stroke", original.stroke, original.strokePriority);
+        }
+        selectedTarget.originalStyles.clear();
+        opacityControl.value = "100";
+        selectionNote.textContent = `Reset ${localName(selectedTarget.element)} #${selectedTarget.name} to its loaded appearance.`;
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: file:;"
+    />
+    <title>Espresso SVG Preview</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #f4f5f8;
+        color: #19212b;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 40px 24px;
+        display: grid;
+        place-items: center;
+      }
+
+      main { width: min(100%, 1040px); }
+
+      header { margin-bottom: 24px; }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        color: #6557c8;
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1 { margin: 0; font-size: clamp(28px, 5vw, 42px); letter-spacing: -0.04em; }
+
+      .intro { margin: 10px 0 0; color: #667080; line-height: 1.6; }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+        margin: 24px 0 16px;
+      }
+
+      input[type="file"] {
+        width: min(100%, 440px);
+        padding: 10px;
+        border: 1px solid #d8dce5;
+        border-radius: 12px;
+        background: white;
+        color: #4d5664;
+      }
+
+      #status { color: #667080; font-size: 14px; }
+
+      .canvas {
+        min-height: min(68vh, 680px);
+        display: grid;
+        place-items: center;
+        overflow: auto;
+        padding: 24px;
+        border: 1px solid #e2e5ec;
+        border-radius: 20px;
+        background-color: #fff;
+        background-image: linear-gradient(45deg, #f0f2f6 25%, transparent 25%),
+          linear-gradient(-45deg, #f0f2f6 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, #f0f2f6 75%),
+          linear-gradient(-45deg, transparent 75%, #f0f2f6 75%);
+        background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+        background-size: 16px 16px;
+        box-shadow: 0 16px 50px rgb(35 43 60 / 7%);
+      }
+
+      #artwork { display: block; max-width: 100%; max-height: 68vh; object-fit: contain; }
+
+      #artwork[hidden] { display: none; }
+
+      #empty-state { max-width: 360px; color: #7b8492; text-align: center; line-height: 1.6; }
+
+      @media (max-width: 600px) {
+        body { padding: 28px 16px; }
+        .canvas { min-height: 55vh; padding: 12px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">F13 Espresso · Phase 0</p>
+        <h1>SVG Preview</h1>
+        <p class="intro">Choose a generated SVG to inspect the illustration in your browser.</p>
+      </header>
+      <div class="toolbar">
+        <input id="file-picker" type="file" accept=".svg,image/svg+xml" aria-label="Choose an SVG file" />
+        <span id="status" role="status">No SVG selected</span>
+      </div>
+      <section class="canvas" aria-label="SVG artwork preview">
+        <p id="empty-state">The preview looks for <code>artifacts/boiling-water-lab.svg</code> automatically. If it is missing, run the generator and reload this page, or choose an SVG above.</p>
+        <img id="artwork" alt="Generated F13 SVG artwork" hidden />
+      </section>
+    </main>
+    <script>
+      const picker = document.querySelector("#file-picker");
+      const artwork = document.querySelector("#artwork");
+      const status = document.querySelector("#status");
+      const emptyState = document.querySelector("#empty-state");
+      let previousUrl;
+
+      artwork.onload = () => {
+        artwork.hidden = false;
+        emptyState.hidden = true;
+        status.textContent = artwork.dataset.displayName || "Generated SVG loaded";
+      };
+
+      artwork.onerror = () => {
+        artwork.hidden = true;
+        emptyState.hidden = false;
+        status.textContent = "No generated SVG found; choose one above";
+      };
+
+      picker.addEventListener("change", () => {
+        const file = picker.files[0];
+        if (!file) return;
+        if (!file.name.toLowerCase().endsWith(".svg") || file.size > 5_000_000) {
+          status.textContent = "Choose an SVG file smaller than 5 MB.";
+          picker.value = "";
+          return;
+        }
+
+        if (previousUrl) URL.revokeObjectURL(previousUrl);
+        previousUrl = URL.createObjectURL(file);
+        artwork.dataset.displayName = `${file.name} · ${(file.size / 1024).toFixed(1)} KB`;
+        artwork.src = previousUrl;
+      });
+
+      artwork.dataset.displayName = "artifacts/boiling-water-lab.svg";
+      artwork.src = "./artifacts/boiling-water-lab.svg";
+    </script>
+  </body>
+</html>

@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Game Types · Throwaway Prototype</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #1b2940;
+        background: #f2f5fa;
+      }
+
+      * { box-sizing: border-box; }
+
+      body { min-height: 100vh; margin: 0; padding: 30px 20px; }
+
+      main { width: min(1160px, 100%); margin: 0 auto; }
+
+      .eyebrow { margin: 0 0 8px; color: #6258c8; font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+
+      h1 { margin: 0; font-size: clamp(30px, 5vw, 46px); letter-spacing: -0.045em; }
+
+      .intro { max-width: 760px; margin: 10px 0 18px; color: #637188; line-height: 1.6; }
+
+      .prototype-note {
+        margin: 0 0 22px;
+        padding: 11px 13px;
+        border: 1px solid #e1e7f0;
+        border-radius: 10px;
+        background: #fff;
+        color: #637188;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+      .tab {
+        padding: 10px 14px;
+        border: 1px solid #dce2ec;
+        border-radius: 10px;
+        background: #fff;
+        color: #56647a;
+        cursor: pointer;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .tab[aria-selected="true"] { border-color: #665bd1; background: #665bd1; color: #fff; }
+
+      .layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; }
+
+      .play-card, .state-card {
+        border: 1px solid #e1e6ef;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 14px 38px rgb(38 57 91 / 7%);
+      }
+
+      .play-card { min-height: 510px; padding: 20px; }
+
+      .state-card { padding: 18px; }
+
+      .game-title { margin: 0; font-size: 21px; letter-spacing: -0.025em; }
+
+      .game-description { margin: 7px 0 16px; color: #6d7a8f; font-size: 14px; line-height: 1.5; }
+
+      .scene-image {
+        display: block;
+        width: 100%;
+        max-height: 360px;
+        object-fit: contain;
+        border: 1px solid #e6ebf3;
+        border-radius: 12px;
+        background: #f5f8ff;
+      }
+
+      .control-row { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+
+      input[type="range"] { flex: 1; accent-color: #665bd1; }
+
+      .temperature-readout { min-width: 82px; color: #263651; font-size: 23px; font-weight: 800; text-align: right; }
+
+      .feedback {
+        min-height: 46px;
+        margin: 15px 0 0;
+        padding: 12px 13px;
+        border-radius: 10px;
+        background: #f2f5fa;
+        color: #5d6a80;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .feedback.success { background: #eaf7ef; color: #236b46; }
+
+      .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
+
+      input[type="file"] { max-width: 100%; padding: 8px; border: 1px solid #dce2ec; border-radius: 9px; background: #fff; color: #59677d; }
+
+      #chart-mount {
+        min-height: 280px;
+        display: grid;
+        place-items: center;
+        overflow: auto;
+        padding: 10px;
+        border: 1px solid #e6ebf3;
+        border-radius: 12px;
+        background: #fff;
+        background-image: linear-gradient(45deg, #f1f3f7 25%, transparent 25%),
+          linear-gradient(-45deg, #f1f3f7 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, #f1f3f7 75%),
+          linear-gradient(-45deg, transparent 75%, #f1f3f7 75%);
+        background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+        background-size: 14px 14px;
+      }
+
+      #chart-mount > svg { display: block; width: 100%; max-height: 410px; }
+
+      #chart-mount [data-role="point"] { cursor: pointer; transition: r 140ms ease, filter 140ms ease; }
+
+      #chart-mount [data-role="point"]:hover { r: 7; filter: drop-shadow(0 0 4px #655bd1); }
+
+      #chart-mount [data-role="point"].picked { r: 8; stroke: #665bd1 !important; stroke-width: 4 !important; }
+
+      .chart-prompt { margin: 5px 0 10px; color: #35445d; font-weight: 700; }
+
+      .sequence-list { display: grid; gap: 9px; margin: 18px 0; padding: 0; list-style: none; }
+
+      .sequence-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        border: 1px solid #dfe5ef;
+        border-radius: 11px;
+        background: #fbfcfe;
+        cursor: grab;
+      }
+
+      .sequence-item.dragging { opacity: 0.45; }
+
+      .step-number { display: grid; width: 28px; height: 28px; flex: none; place-items: center; border-radius: 50%; background: #eeecff; color: #5d50c1; font-size: 13px; font-weight: 800; }
+
+      .step-label { flex: 1; font-weight: 650; }
+
+      .move-buttons { display: flex; gap: 4px; }
+
+      .move-buttons button, .secondary-button {
+        padding: 7px 9px;
+        border: 1px solid #dce2ec;
+        border-radius: 8px;
+        background: white;
+        color: #41506a;
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+      }
+
+      .primary-button {
+        padding: 10px 14px;
+        border: 0;
+        border-radius: 9px;
+        background: #665bd1;
+        color: white;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 750;
+      }
+
+      .primary-button:hover { background: #5549c1; }
+
+      .state-title { margin: 0 0 12px; font-size: 15px; }
+
+      .state-list { display: grid; gap: 10px; margin: 0; }
+
+      .state-row { display: grid; gap: 3px; padding-bottom: 9px; border-bottom: 1px solid #edf0f5; }
+
+      .state-row dt { color: #8792a3; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+
+      .state-row dd { margin: 0; color: #3c4b63; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+
+      .reset-button { width: 100%; margin-top: 15px; }
+
+      [hidden] { display: none !important; }
+
+      @media (max-width: 820px) {
+        body { padding: 22px 13px; }
+        .layout { grid-template-columns: 1fr; }
+        .play-card { min-height: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">F13 mechanics lab · throwaway prototype</p>
+      <h1>Try three ways to play</h1>
+      <p class="intro">This prototype compares three mechanics for a water-science lesson: control a value, interact with an F13 chart, and order a process. Which one feels most like a game?</p>
+      <p class="prototype-note">The scene and chart are F13-generated. The heat control and sequence cards are temporary HTML controls to test gameplay; they are not proposed as final F13 artwork.</p>
+
+      <nav class="tabs" role="tablist" aria-label="Game type">
+        <button class="tab" role="tab" id="tab-control" aria-selected="true" aria-controls="panel-control" data-game="control">Heat control</button>
+        <button class="tab" role="tab" id="tab-chart" aria-selected="false" aria-controls="panel-chart" data-game="chart">Chart detective</button>
+        <button class="tab" role="tab" id="tab-sequence" aria-selected="false" aria-controls="panel-sequence" data-game="sequence">Sequence puzzle</button>
+      </nav>
+
+      <section class="layout">
+        <div class="play-card">
+          <section id="panel-control" role="tabpanel" aria-labelledby="tab-control">
+            <h2 class="game-title">Get the water to boiling point</h2>
+            <p class="game-description">Raise the heat to 100°C. This tests the control mechanic; the displayed control is a temporary browser input.</p>
+            <img class="scene-image" src="./artifacts/boiling-water-lab.svg" alt="F13-generated illustration of a scientist heating a kettle" />
+            <div class="control-row">
+              <label for="heat-control">Heat</label>
+              <input id="heat-control" type="range" min="20" max="100" step="1" value="20" />
+              <output id="heat-value" class="temperature-readout" for="heat-control">20°C</output>
+            </div>
+            <p id="heat-feedback" class="feedback" role="status">The kettle is still warming.</p>
+          </section>
+
+          <section id="panel-chart" role="tabpanel" aria-labelledby="tab-chart" hidden>
+            <h2 class="game-title">Find the point on the chart</h2>
+            <p class="game-description">Choose a requested temperature by clicking its marker in the F13-generated chart. This tests interaction with existing SVG elements.</p>
+            <div class="toolbar">
+              <input id="chart-file" type="file" accept=".svg,image/svg+xml" aria-label="Choose the generated chart SVG" />
+              <span id="chart-status" class="muted">Choose artifacts/chart-workbench.svg</span>
+            </div>
+            <p id="chart-prompt" class="chart-prompt">Load the chart to start.</p>
+            <div id="chart-mount" aria-label="Interactive chart"><p class="muted">The F13 chart will appear here.</p></div>
+            <p id="chart-feedback" class="feedback" role="status">Click a point on the chart when a target appears.</p>
+          </section>
+
+          <section id="panel-sequence" role="tabpanel" aria-labelledby="tab-sequence" hidden>
+            <h2 class="game-title">Put the heating process in order</h2>
+            <p class="game-description">Drag the steps into order, or use the arrows. Then check your sequence.</p>
+            <img class="scene-image" src="./artifacts/boiling-water-lab.svg" alt="F13-generated illustration of a scientist heating a kettle" />
+            <ol id="sequence-list" class="sequence-list" aria-label="Heating steps"></ol>
+            <button id="check-sequence" class="primary-button" type="button">Check the order</button>
+            <p id="sequence-feedback" class="feedback" role="status">Arrange the steps, then check your answer.</p>
+          </section>
+        </div>
+
+        <aside class="state-card" aria-live="polite">
+          <h2 class="state-title">Current game state</h2>
+          <dl id="state-list" class="state-list"></dl>
+          <button id="reset-game" class="secondary-button reset-button" type="button">Reset this game</button>
+        </aside>
+      </section>
+    </main>
+    <script>
+      const gameLogic = (() => {
+        const chartTargets = [4, 2, 5];
+        const correctSequence = ["Heat the water", "Bubbles form", "Steam rises"];
+
+        function createInitialState() {
+          return {
+            activeGame: "control",
+            control: { temperature: 20, solved: false },
+            chart: { loaded: false, pointCount: 0, round: 0, solved: false, feedback: "Load the chart to start." },
+            sequence: { order: ["Steam rises", "Heat the water", "Bubbles form"], solved: false, feedback: "Arrange the steps, then check your answer." },
+          };
+        }
+
+        function reduce(state, action) {
+          if (action.type === "SET_GAME") return { ...state, activeGame: action.game };
+          if (action.type === "SET_TEMPERATURE") {
+            const temperature = Number(action.value);
+            return { ...state, control: { temperature, solved: temperature >= 100 } };
+          }
+          if (action.type === "CHART_LOADED") {
+            return {
+              ...state,
+              chart: { ...state.chart, loaded: action.pointCount > 0, pointCount: action.pointCount, round: 0, solved: false, feedback: action.pointCount ? "Chart loaded. Find the requested point." : "No F13 data points were found in this SVG." },
+            };
+          }
+          if (action.type === "CHART_POINT") {
+            if (!state.chart.loaded || state.chart.solved) return state;
+            if (Number(action.part) !== chartTargets[state.chart.round]) {
+              return { ...state, chart: { ...state.chart, feedback: "Not that point. Try reading the temperature and time axes." } };
+            }
+            const round = state.chart.round + 1;
+            const solved = round === chartTargets.length;
+            return { ...state, chart: { ...state.chart, round, solved, feedback: solved ? "Three chart targets found. Nice reading." : "Correct. Find the next requested point." } };
+          }
+          if (action.type === "MOVE_STEP") {
+            const order = [...state.sequence.order];
+            if (action.from < 0 || action.from >= order.length || action.to < 0 || action.to >= order.length) return state;
+            const [step] = order.splice(action.from, 1);
+            order.splice(action.to, 0, step);
+            return { ...state, sequence: { order, solved: false, feedback: "Order changed. Check when you are ready." } };
+          }
+          if (action.type === "CHECK_SEQUENCE") {
+            const solved = state.sequence.order.every((step, index) => step === correctSequence[index]);
+            return { ...state, sequence: { ...state.sequence, solved, feedback: solved ? "Correct sequence. The water reaches boiling point." : "Not quite. Think about what heat causes before steam rises." } };
+          }
+          if (action.type === "RESET_GAME") {
+            if (action.game === "control") return { ...state, control: { temperature: 20, solved: false } };
+            if (action.game === "chart") return { ...state, chart: { ...state.chart, round: 0, solved: false, feedback: state.chart.loaded ? "Chart loaded. Find the requested point." : "Load the chart to start." } };
+            if (action.game === "sequence") return { ...state, sequence: { order: ["Steam rises", "Heat the water", "Bubbles form"], solved: false, feedback: "Arrange the steps, then check your answer." } };
+          }
+          return state;
+        }
+
+        return { createInitialState, reduce };
+      })();
+
+      let state = gameLogic.createInitialState();
+      let draggedIndex = null;
+      const chartTargetValues = [80, 50, 100];
+      const chartTargetMinutes = [4, 2, 5];
+      const tabs = [...document.querySelectorAll(".tab")];
+      const panels = {
+        control: document.querySelector("#panel-control"),
+        chart: document.querySelector("#panel-chart"),
+        sequence: document.querySelector("#panel-sequence"),
+      };
+
+      function dispatch(action) {
+        state = gameLogic.reduce(state, action);
+        render();
+      }
+
+      function renderState() {
+        const rows = [];
+        if (state.activeGame === "control") {
+          rows.push(["Mechanic", "Adjust a control to reach a target"]);
+          rows.push(["Temperature", `${state.control.temperature}°C of 100°C`]);
+          rows.push(["Progress", state.control.solved ? "Target reached" : `${Math.round((state.control.temperature / 100) * 100)}%`]);
+        } else if (state.activeGame === "chart") {
+          rows.push(["Mechanic", "Click an existing F13 chart point"]);
+          rows.push(["Chart loaded", state.chart.loaded ? "Yes" : "No"]);
+          rows.push(["F13 points", String(state.chart.pointCount)]);
+          rows.push(["Targets found", `${state.chart.solved ? 3 : state.chart.round} of 3`]);
+        } else {
+          rows.push(["Mechanic", "Drag steps into order"]);
+          rows.push(["Current order", state.sequence.order.join(" → ")]);
+          rows.push(["Status", state.sequence.solved ? "Sequence complete" : "In progress"]);
+        }
+        const stateList = document.querySelector("#state-list");
+        stateList.replaceChildren(...rows.map(([label, value]) => {
+          const wrapper = document.createElement("div");
+          wrapper.className = "state-row";
+          const term = document.createElement("dt");
+          term.textContent = label;
+          const description = document.createElement("dd");
+          description.textContent = value;
+          wrapper.append(term, description);
+          return wrapper;
+        }));
+      }
+
+      function renderSequence() {
+        const list = document.querySelector("#sequence-list");
+        list.replaceChildren(...state.sequence.order.map((step, index) => {
+          const item = document.createElement("li");
+          item.className = "sequence-item";
+          item.draggable = true;
+          item.dataset.index = String(index);
+          const number = document.createElement("span");
+          number.className = "step-number";
+          number.textContent = String(index + 1);
+          const label = document.createElement("span");
+          label.className = "step-label";
+          label.textContent = step;
+          const moves = document.createElement("span");
+          moves.className = "move-buttons";
+          for (const [direction, symbol] of [[-1, "↑"], [1, "↓"]]) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = symbol;
+            button.setAttribute("aria-label", `${direction < 0 ? "Move up" : "Move down"}: ${step}`);
+            button.disabled = index + direction < 0 || index + direction >= state.sequence.order.length;
+            button.addEventListener("click", event => {
+              event.stopPropagation();
+              dispatch({ type: "MOVE_STEP", from: index, to: index + direction });
+            });
+            moves.append(button);
+          }
+          item.append(number, label, moves);
+          item.addEventListener("dragstart", event => {
+            draggedIndex = index;
+            item.classList.add("dragging");
+            event.dataTransfer.effectAllowed = "move";
+          });
+          item.addEventListener("dragend", () => item.classList.remove("dragging"));
+          item.addEventListener("dragover", event => event.preventDefault());
+          item.addEventListener("drop", event => {
+            event.preventDefault();
+            const from = draggedIndex;
+            draggedIndex = null;
+            if (from !== null && from !== index) dispatch({ type: "MOVE_STEP", from, to: index });
+          });
+          return item;
+        }));
+        const feedback = document.querySelector("#sequence-feedback");
+        feedback.textContent = state.sequence.feedback;
+        feedback.classList.toggle("success", state.sequence.solved);
+      }
+
+      function render() {
+        for (const tab of tabs) {
+          const selected = tab.dataset.game === state.activeGame;
+          tab.setAttribute("aria-selected", String(selected));
+          panels[tab.dataset.game].hidden = !selected;
+        }
+        document.querySelector("#heat-control").value = String(state.control.temperature);
+        document.querySelector("#heat-value").textContent = `${state.control.temperature}°C`;
+        const heatFeedback = document.querySelector("#heat-feedback");
+        heatFeedback.textContent = state.control.solved ? "Boiling point reached. The mission is complete." : "The kettle is still warming.";
+        heatFeedback.classList.toggle("success", state.control.solved);
+
+        const targetIndex = Math.min(state.chart.round, chartTargetValues.length - 1);
+        document.querySelector("#chart-prompt").textContent = state.chart.solved
+          ? "Chart challenge complete."
+          : state.chart.loaded
+            ? `Click the point at ${chartTargetValues[targetIndex]}°C (${chartTargetMinutes[targetIndex]} minutes).`
+            : "Load the chart to start.";
+        document.querySelector("#chart-feedback").textContent = state.chart.feedback;
+        document.querySelector("#chart-feedback").classList.toggle("success", state.chart.solved);
+        renderSequence();
+        renderState();
+      }
+
+      for (const tab of tabs) tab.addEventListener("click", () => dispatch({ type: "SET_GAME", game: tab.dataset.game }));
+
+      document.querySelector("#heat-control").addEventListener("input", event => {
+        dispatch({ type: "SET_TEMPERATURE", value: event.currentTarget.value });
+      });
+
+      document.querySelector("#check-sequence").addEventListener("click", () => dispatch({ type: "CHECK_SEQUENCE" }));
+
+      document.querySelector("#reset-game").addEventListener("click", () => {
+        dispatch({ type: "RESET_GAME", game: state.activeGame });
+        if (state.activeGame === "chart") {
+          document.querySelectorAll("#chart-mount [data-role='point']").forEach(point => point.classList.remove("picked"));
+        }
+      });
+
+      document.querySelector("#chart-file").addEventListener("change", event => {
+        const file = event.currentTarget.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const chartStatus = document.querySelector("#chart-status");
+          try {
+            const text = String(reader.result);
+            if (/<!\s*(DOCTYPE|ENTITY)|<\?xml-stylesheet/i.test(text)) throw new Error("This SVG contains a disallowed external reference.");
+            const parsed = new DOMParser().parseFromString(text, "image/svg+xml");
+            if (parsed.querySelector("parsererror") || parsed.documentElement.localName !== "svg") throw new Error("Could not read this SVG.");
+            if (parsed.querySelector("script,foreignObject,iframe,object,embed,[onclick],[onload]")) throw new Error("This SVG contains active content.");
+            const imported = document.importNode(parsed.documentElement, true);
+            imported.style.width = "100%";
+            imported.style.height = "auto";
+            const mount = document.querySelector("#chart-mount");
+            mount.replaceChildren(imported);
+            const points = [...mount.querySelectorAll("[data-role='point']")];
+            for (const point of points) {
+              point.addEventListener("click", () => {
+                mount.querySelectorAll("[data-role='point']").forEach(other => other.classList.remove("picked"));
+                point.classList.add("picked");
+                dispatch({ type: "CHART_POINT", part: point.getAttribute("data-part") });
+              });
+            }
+            chartStatus.textContent = `${file.name} · ${points.length} F13-tagged points`;
+            dispatch({ type: "CHART_LOADED", pointCount: points.length });
+          } catch (error) {
+            chartStatus.textContent = error.message;
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      render();
+    </script>
+  </body>
+</html>

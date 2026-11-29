@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.py[cod]
+work/
+artifacts/game-pipeline/runs/
+artifacts/game-pipeline/latest.json
